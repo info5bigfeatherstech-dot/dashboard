@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useCallback, useState } from "react";
 import {
   Package,
   Plus,
@@ -94,12 +94,24 @@ function buildInitialState(product) {
   };
 }
 
+const MemoGeneralSection = memo(GeneralSection);
+const MemoPricingStockSection = memo(PricingStockSection);
+const MemoLogisticsSection = memo(LogisticsSection);
+const MemoSpecsSection = memo(SpecsSection);
+const MemoMediaSection = memo(MediaSection);
+const MemoVariantsSection = memo(VariantsSection);
+
 function ProductFormInner({ product, onClose, onSubmit, isSaving }) {
   const isEdit = Boolean(product);
   const [form, setForm] = useState(() => buildInitialState(product));
 
-  const setField = (key, value) =>
-    setForm((prev) => ({ ...prev, [key]: value }));
+  const setField = useCallback(
+    (key, value) => setForm((prev) => ({ ...prev, [key]: value })),
+    []
+  );
+  const setSpecs = useCallback((v) => setField("specs", v), [setField]);
+  const setImages = useCallback((v) => setField("images", v), [setField]);
+  const setVariants = useCallback((v) => setField("variants", v), [setField]);
 
   const scrollToSection = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -164,30 +176,30 @@ function ProductFormInner({ product, onClose, onSubmit, isSaving }) {
       <form
         id="product-modal-form"
         onSubmit={handleSubmit}
-        className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 bg-page/60"
+        className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-5 bg-page/60"
       >
         <SectionCard id="pf-sec-general" step={1} title="General & Identity" icon={FileText}>
-          <GeneralSection form={form} setField={setField} />
+          <MemoGeneralSection form={form} setField={setField} />
         </SectionCard>
 
         <SectionCard id="pf-sec-pricing" step={2} title="Pricing & Stock" icon={IndianRupee}>
-          <PricingStockSection form={form} setField={setField} />
+          <MemoPricingStockSection form={form} setField={setField} />
         </SectionCard>
 
         <SectionCard id="pf-sec-logistics" step={3} title="Logistics & Dimensions" icon={Truck}>
-          <LogisticsSection form={form} setField={setField} />
+          <MemoLogisticsSection form={form} setField={setField} />
         </SectionCard>
 
         <SectionCard id="pf-sec-specs" step={4} title="Specifications & Attributes" icon={ListChecks}>
-          <SpecsSection specs={form.specs} onChange={(v) => setField("specs", v)} />
+          <MemoSpecsSection specs={form.specs} onChange={setSpecs} />
         </SectionCard>
 
         <SectionCard id="pf-sec-media" step={5} title="Media & Images" icon={ImageIcon}>
-          <MediaSection images={form.images} onChange={(v) => setField("images", v)} />
+          <MemoMediaSection images={form.images} onChange={setImages} />
         </SectionCard>
 
         <SectionCard id="pf-sec-variants" step={6} title="Product Variants" icon={Layers}>
-          <VariantsSection variants={form.variants} onChange={(v) => setField("variants", v)} />
+          <MemoVariantsSection variants={form.variants} onChange={setVariants} />
         </SectionCard>
       </form>
 

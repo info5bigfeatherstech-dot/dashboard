@@ -21,7 +21,7 @@ export default function DashboardLayout({ children }) {
 
       <div
         className={cn(
-          "flex-1 flex flex-col min-w-0 transition-all duration-200",
+          "flex-1 flex flex-col min-w-0 transition-[padding] duration-150 ease-out",
           isCollapsed ? "lg:pl-[68px]" : "lg:pl-64"
         )}
       >

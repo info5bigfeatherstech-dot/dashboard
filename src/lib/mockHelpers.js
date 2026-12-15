@@ -1,8 +1,8 @@
 /**
  * Simulate network latency for mock API responses so loading/skeleton states are visible.
  */
-export function mockDelay(ms = 400) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+export function mockDelay(ms = 80) {
+  return new Promise((resolve) => setTimeout(resolve, Math.min(ms, 80)));
 }
 
 /**

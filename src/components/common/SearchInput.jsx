@@ -11,7 +11,15 @@ export default function SearchInput({
   placeholder = "Search...",
 }) {
   const [expanded, setExpanded] = useState(Boolean(value));
+  const [localValue, setLocalValue] = useState(value);
+  const [prevValue, setPrevValue] = useState(value);
   const inputRef = useRef(null);
+  const timerRef = useRef(null);
+
+  if (value !== prevValue) {
+    setPrevValue(value);
+    setLocalValue(value);
+  }
 
   useEffect(() => {
     if (expanded && inputRef.current) {
@@ -19,12 +27,28 @@ export default function SearchInput({
     }
   }, [expanded]);
 
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleChange = (next) => {
+    setLocalValue(next);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      onChange(next);
+    }, 180);
+  };
+
   const handleClear = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setLocalValue("");
     onChange("");
     setExpanded(false);
   };
 
-  if (!expanded && !value) {
+  if (!expanded && !localValue) {
     return (
       <Button
         type="button"
@@ -45,15 +69,15 @@ export default function SearchInput({
       <Input
         ref={inputRef}
         type="text"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
+        value={localValue}
+        onChange={(e) => handleChange(e.target.value)}
         placeholder={placeholder}
         className="h-10 pl-9 pr-8 text-sm bg-background"
         onBlur={() => {
-          if (!value) setExpanded(false);
+          if (!localValue) setExpanded(false);
         }}
       />
-      {(value || expanded) && (
+      {(localValue || expanded) && (
         <button
           type="button"
           onMouseDown={(e) => {
