@@ -3,6 +3,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import ImageGalleryInput from "@/components/website-builder/ImageGalleryInput";
 import {
   Select,
   SelectContent,
@@ -114,15 +115,22 @@ export default function SectionEditor({ section }) {
         </div>
       )}
 
-      {"imageUrl" in props && (
-        <div className="space-y-1.5">
-          <Label className="text-xs">Image URL</Label>
-          <Input
-            value={props.imageUrl || ""}
-            onChange={(e) => update("imageUrl", e.target.value)}
-            className="h-9 text-sm"
-          />
-        </div>
+      {("images" in props || "imageUrl" in props) && (
+        <ImageGalleryInput
+          images={
+            Array.isArray(props.images)
+              ? props.images
+              : props.imageUrl
+              ? [props.imageUrl]
+              : []
+          }
+          onChange={(nextImages) =>
+            updateSectionProps(section.id, {
+              images: nextImages,
+              imageUrl: nextImages[0] || "",
+            })
+          }
+        />
       )}
 
       {"buttonLabel" in props && (

@@ -58,7 +58,9 @@ export const DEFAULT_SECTION_TEMPLATES = {
       subheading: "Discover our curated collection of apparel, homeware, and essentials.",
       buttonLabel: "Shop Collection",
       buttonLink: "/shop",
-      imageUrl: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&h=600&fit=crop",
+      images: [
+        "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&h=600&fit=crop",
+      ],
       variant: "centered",
     },
   },
