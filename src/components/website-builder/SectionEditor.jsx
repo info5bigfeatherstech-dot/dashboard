@@ -31,7 +31,7 @@ const VARIANT_OPTIONS = {
 
 export default function SectionEditor({ section }) {
   const updateSectionProps = useWebsiteBuilderStore(
-    (s) => s.updateSectionProps
+    (s) => s.updateSectionProps,
   );
 
   if (!section) {
@@ -42,12 +42,12 @@ export default function SectionEditor({ section }) {
     );
   }
 
-  const label =
-    DEFAULT_SECTION_TEMPLATES[section.type]?.label || section.type;
+  const label = DEFAULT_SECTION_TEMPLATES[section.type]?.label || section.type;
   const props = section.props || {};
   const variants = VARIANT_OPTIONS[section.type];
 
-  const update = (key, value) => updateSectionProps(section.id, { [key]: value });
+  const update = (key, value) =>
+    updateSectionProps(section.id, { [key]: value });
 
   return (
     <div className="space-y-4">
@@ -55,7 +55,9 @@ export default function SectionEditor({ section }) {
         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
           Editing Section
         </p>
-        <h3 className="text-sm font-semibold text-foreground mt-0.5">{label}</h3>
+        <h3 className="text-sm font-semibold text-foreground mt-0.5">
+          {label}
+        </h3>
       </div>
 
       {"heading" in props && (
@@ -121,8 +123,8 @@ export default function SectionEditor({ section }) {
             Array.isArray(props.images)
               ? props.images
               : props.imageUrl
-              ? [props.imageUrl]
-              : []
+                ? [props.imageUrl]
+                : []
           }
           onChange={(nextImages) =>
             updateSectionProps(section.id, {

@@ -6,7 +6,11 @@ import { useSidebarStore } from "@/store/useSidebarStore";
 import SidebarItem from "@/components/layout/SidebarItem";
 import { cn } from "@/lib/utils";
 
-export function SidebarContent({ isCollapsed = false, onNavigate, showCollapseButton = true }) {
+export function SidebarContent({
+  isCollapsed = false,
+  onNavigate,
+  showCollapseButton = true,
+}) {
   const toggleCollapsed = useSidebarStore((s) => s.toggleCollapsed);
 
   return (
@@ -15,7 +19,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate, showCollapseBu
       <div
         className={cn(
           "flex h-16 shrink-0 items-center px-4",
-          isCollapsed ? "justify-center px-2" : "justify-between"
+          isCollapsed ? "justify-center px-2" : "justify-between",
         )}
       >
         {!isCollapsed && (
@@ -102,7 +106,7 @@ export default function Sidebar() {
     <aside
       className={cn(
         "hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:flex-col border-r border-sidebar-border bg-sidebar transition-all duration-200",
-        isCollapsed ? "lg:w-[68px]" : "lg:w-64"
+        isCollapsed ? "lg:w-[68px]" : "lg:w-64",
       )}
     >
       <SidebarContent isCollapsed={isCollapsed} />
