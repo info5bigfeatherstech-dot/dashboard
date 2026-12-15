@@ -5,6 +5,7 @@ import {
   getProducts,
   getProductStats,
   createProduct,
+  updateProduct,
   deleteProduct,
 } from "@/services/products.service";
 
@@ -42,6 +43,26 @@ export function useCreateProduct() {
             ...old,
             data: [created, ...old.data],
             meta: { ...old.meta, total: (old.meta?.total || 0) + 1 },
+          };
+        });
+      }
+      queryClient.invalidateQueries({ queryKey: productKeys.all });
+    },
+  });
+}
+
+export function useUpdateProduct() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }) => updateProduct(id, payload),
+    onSuccess: (res) => {
+      const updated = res?.data;
+      if (updated) {
+        queryClient.setQueriesData({ queryKey: ["products", "list"] }, (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+            data: old.data.map((item) => (item.id === updated.id ? updated : item)),
           };
         });
       }

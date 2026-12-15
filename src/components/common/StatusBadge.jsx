@@ -15,6 +15,7 @@ const STATUS_VARIANTS = {
   DELIVERED: "bg-success-soft text-success border-transparent",
   PAID: "bg-success-soft text-success border-transparent",
   APPROVED: "bg-success-soft text-success border-transparent",
+  CONFIRMED: "bg-primary-soft text-primary border-transparent",
 
   // Warning / Amber soft
   PENDING: "bg-warning-soft text-warning border-transparent",

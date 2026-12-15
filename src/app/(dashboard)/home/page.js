@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Download, Eye, MapPin, CheckCircle2, Clock } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Download, Eye } from "lucide-react";
 import { toast } from "sonner";
 import PageShell from "@/components/layout/PageShell";
 import PageHeader from "@/components/layout/PageHeader";
@@ -11,14 +11,6 @@ import DataTable from "@/components/common/DataTable";
 import Pagination from "@/components/common/Pagination";
 import StatusBadge from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import { useTableState } from "@/hooks/useTableState";
 import { useHomeOverview } from "@/hooks/useModules";
 import { useOrders } from "@/hooks/useOrders";
@@ -57,6 +49,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function HomePage() {
+  const router = useRouter();
   const table = useTableState({ limit: 10 });
   const { data: homeRes, isLoading: statsLoading } = useHomeOverview();
   const {
@@ -66,8 +59,6 @@ export default function HomePage() {
     error,
     refetch,
   } = useOrders(table.queryParams);
-
-  const [selectedOrder, setSelectedOrder] = useState(null);
 
   const stats = homeRes?.data?.stats ?? [];
   const rows = ordersRes?.data ?? [];
@@ -134,7 +125,7 @@ export default function HomePage() {
           className="h-8 w-8 text-muted-foreground hover:text-primary"
           onClick={(e) => {
             e.stopPropagation();
-            setSelectedOrder(row);
+            router.push(`/orders/${row.id}`);
           }}
           aria-label={`View order ${row.id}`}
         >
@@ -214,7 +205,7 @@ export default function HomePage() {
           isError={isError}
           error={error}
           onRetry={refetch}
-          onRowClick={(row) => setSelectedOrder(row)}
+          onRowClick={(row) => router.push(`/orders/${row.id}`)}
           renderMobileCard={(row) => (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
@@ -250,96 +241,6 @@ export default function HomePage() {
           limitLabel="Orders per page"
         />
       </div>
-
-      {/* Order Detail Sheet */}
-      <Sheet
-        open={Boolean(selectedOrder)}
-        onOpenChange={(open) => !open && setSelectedOrder(null)}
-      >
-        <SheetContent className="sm:max-w-lg overflow-y-auto p-6">
-          {selectedOrder && (
-            <>
-              <SheetHeader className="p-0">
-                <SheetTitle className="flex items-center gap-2.5">
-                  <span>{selectedOrder.id}</span>
-                  <StatusBadge status={selectedOrder.fulfillmentStatus} />
-                </SheetTitle>
-                <SheetDescription>
-                  Placed on {formatDate(selectedOrder.date)} by{" "}
-                  {selectedOrder.customerName}
-                </SheetDescription>
-              </SheetHeader>
-
-              <div className="mt-6 space-y-6">
-                <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-                    Items ({selectedOrder.items?.length ?? selectedOrder.itemsCount})
-                  </h4>
-                  <div className="rounded-lg border border-border divide-y divide-border">
-                    {(selectedOrder.items || []).map((item, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center justify-between px-3 py-2.5 text-sm"
-                      >
-                        <div>
-                          <p className="font-medium text-foreground">{item.name}</p>
-                          <p className="text-xs text-muted-foreground">
-                            Qty: {item.qty}
-                          </p>
-                        </div>
-                        <span className="font-semibold">
-                          {formatCurrency(item.price * item.qty)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-3 flex items-center justify-between text-sm font-semibold">
-                    <span>Order Total</span>
-                    <span>{formatCurrency(selectedOrder.total)}</span>
-                  </div>
-                </div>
-
-                <Separator />
-
-                <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-                    Shipping Address
-                  </h4>
-                  <div className="flex items-start gap-2 rounded-lg border border-border bg-page p-3 text-sm text-foreground">
-                    <MapPin className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
-                    <span>{selectedOrder.address}</span>
-                  </div>
-                </div>
-
-                <Separator />
-
-                <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                    Timeline
-                  </h4>
-                  <div className="space-y-3">
-                    {(selectedOrder.timeline || []).map((step, i) => (
-                      <div key={i} className="flex items-start gap-3">
-                        {step.done ? (
-                          <CheckCircle2 className="h-4 w-4 text-success shrink-0 mt-0.5" />
-                        ) : (
-                          <Clock className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
-                        )}
-                        <div>
-                          <p className="text-sm font-medium text-foreground">
-                            {step.label}
-                          </p>
-                          <p className="text-xs text-muted-foreground">{step.time}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-        </SheetContent>
-      </Sheet>
     </PageShell>
   );
 }

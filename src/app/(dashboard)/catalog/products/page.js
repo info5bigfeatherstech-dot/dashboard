@@ -23,18 +23,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useTableState } from "@/hooks/useTableState";
 import {
   useProducts,
   useProductStats,
   useCreateProduct,
+  useUpdateProduct,
   useDeleteProduct,
 } from "@/hooks/useProducts";
 import { formatCurrency, formatNumber, exportToCsv } from "@/lib/formatters";
@@ -76,9 +77,11 @@ export default function ProductsPage() {
   );
   const { data: statsRes, isLoading: statsLoading } = useProductStats();
   const createProduct = useCreateProduct();
+  const updateProduct = useUpdateProduct();
   const deleteProduct = useDeleteProduct();
 
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [form, setForm] = useState({
     name: "",
@@ -93,24 +96,57 @@ export default function ProductsPage() {
   const meta = listRes?.meta ?? { total: 0, page: 1, limit: 10 };
   const stats = statsRes?.data ?? {};
 
+  const openCreateSheet = () => {
+    setEditingProduct(null);
+    setForm({
+      name: "",
+      sku: "",
+      category: "Apparel",
+      price: "",
+      stock: "",
+      status: "ACTIVE",
+    });
+    setSheetOpen(true);
+  };
+
+  const openEditSheet = (row) => {
+    setEditingProduct(row);
+    setForm({
+      name: row.name || "",
+      sku: row.sku || "",
+      category: row.category || "Apparel",
+      price: String(row.price ?? ""),
+      stock: String(row.stock ?? ""),
+      status: row.status === "OUT-OF-STOCK" ? "ACTIVE" : row.status || "ACTIVE",
+    });
+    setSheetOpen(true);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.sku.trim()) {
       toast.error("Product name and SKU are required.");
       return;
     }
+
+    if (editingProduct) {
+      updateProduct.mutate(
+        { id: editingProduct.id, payload: form },
+        {
+          onSuccess: () => {
+            toast.success(`Updated "${form.name}".`);
+            setSheetOpen(false);
+            setEditingProduct(null);
+          },
+        }
+      );
+      return;
+    }
+
     createProduct.mutate(form, {
       onSuccess: () => {
         toast.success(`Added "${form.name}" to catalog.`);
         setSheetOpen(false);
-        setForm({
-          name: "",
-          sku: "",
-          category: "Apparel",
-          price: "",
-          stock: "",
-          status: "ACTIVE",
-        });
       },
     });
   };
@@ -164,7 +200,7 @@ export default function ProductsPage() {
             variant="ghost"
             size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-foreground"
-            onClick={() => toast.info(`Editing "${row.name}"`)}
+            onClick={() => openEditSheet(row)}
             aria-label={`Edit ${row.name}`}
           >
             <Pencil className="h-4 w-4" />
@@ -208,7 +244,7 @@ export default function ProductsPage() {
             label: "Add product",
             icon: Plus,
             variant: "default",
-            onClick: () => setSheetOpen(true),
+            onClick: openCreateSheet,
           },
         ]}
       />
@@ -286,16 +322,26 @@ export default function ProductsPage() {
         />
       </div>
 
-      {/* Add Product Sheet */}
-      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent className="sm:max-w-md overflow-y-auto p-6">
-          <SheetHeader className="p-0">
-            <SheetTitle>Add Product</SheetTitle>
-            <SheetDescription>
-              Create a new product in your store catalog.
-            </SheetDescription>
-          </SheetHeader>
-          <form onSubmit={handleSubmit} className="space-y-5 mt-4">
+      {/* Add / Edit Product Dialog */}
+      <Dialog
+        open={sheetOpen}
+        onOpenChange={(open) => {
+          setSheetOpen(open);
+          if (!open) setEditingProduct(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto p-6">
+          <DialogHeader>
+            <DialogTitle>
+              {editingProduct ? "Edit Product" : "Add Product"}
+            </DialogTitle>
+            <DialogDescription>
+              {editingProduct
+                ? "Update product details, pricing, and inventory."
+                : "Create a new product in your store catalog."}
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4 mt-2">
             <div className="space-y-2">
               <Label htmlFor="prod-name">Product name</Label>
               <Input
@@ -381,7 +427,7 @@ export default function ProductsPage() {
                 />
               </div>
             </div>
-            <SheetFooter className="p-0 pt-4 flex-row justify-end gap-2">
+            <DialogFooter className="pt-2">
               <Button
                 type="button"
                 variant="outline"
@@ -389,13 +435,20 @@ export default function ProductsPage() {
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={createProduct.isPending}>
-                {createProduct.isPending ? "Saving..." : "Save product"}
+              <Button
+                type="submit"
+                disabled={createProduct.isPending || updateProduct.isPending}
+              >
+                {createProduct.isPending || updateProduct.isPending
+                  ? "Saving..."
+                  : editingProduct
+                  ? "Save changes"
+                  : "Save product"}
               </Button>
-            </SheetFooter>
+            </DialogFooter>
           </form>
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

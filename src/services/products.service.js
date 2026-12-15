@@ -58,3 +58,29 @@ export async function deleteProduct(id) {
   }
   return api.delete(`/products/${id}`);
 }
+
+export async function updateProduct(id, payload) {
+  if (USE_MOCK) {
+    await mockDelay(350);
+    let updatedProduct = null;
+    mockProducts = mockProducts.map((p) => {
+      if (p.id !== id) return p;
+      const stockNum = Number(payload.stock);
+      updatedProduct = {
+        ...p,
+        ...payload,
+        price: Number(payload.price) || 0,
+        stock: Number.isNaN(stockNum) ? p.stock : stockNum,
+        status:
+          stockNum === 0
+            ? "OUT-OF-STOCK"
+            : payload.status === "OUT-OF-STOCK"
+            ? "ACTIVE"
+            : payload.status || p.status,
+      };
+      return updatedProduct;
+    });
+    return { data: updatedProduct };
+  }
+  return api.patch(`/products/${id}`, payload);
+}

@@ -1,9 +1,12 @@
 "use client";
 
+import { useRef } from "react";
+import { ImageIcon, Video, Upload, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import ImageGalleryInput from "@/components/website-builder/ImageGalleryInput";
+import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -30,6 +33,7 @@ const VARIANT_OPTIONS = {
 };
 
 export default function SectionEditor({ section }) {
+  const videoInputRef = useRef(null);
   const updateSectionProps = useWebsiteBuilderStore(
     (s) => s.updateSectionProps,
   );
@@ -117,22 +121,109 @@ export default function SectionEditor({ section }) {
         </div>
       )}
 
-      {("images" in props || "imageUrl" in props) && (
-        <ImageGalleryInput
-          images={
-            Array.isArray(props.images)
-              ? props.images
-              : props.imageUrl
-                ? [props.imageUrl]
-                : []
-          }
-          onChange={(nextImages) =>
-            updateSectionProps(section.id, {
-              images: nextImages,
-              imageUrl: nextImages[0] || "",
-            })
-          }
-        />
+      {(section.type === "hero" || "images" in props || "imageUrl" in props) && (
+        <div className="space-y-3">
+          {section.type === "hero" && (
+            <div className="space-y-1.5">
+              <Label className="text-xs">Media Type</Label>
+              <div className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-page p-1">
+                <button
+                  type="button"
+                  onClick={() => update("mediaType", "image")}
+                  className={cn(
+                    "flex h-8 items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-colors",
+                    (props.mediaType || "image") === "image"
+                      ? "bg-background text-primary shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <ImageIcon className="h-3.5 w-3.5" />
+                  Image
+                </button>
+                <button
+                  type="button"
+                  onClick={() => update("mediaType", "video")}
+                  className={cn(
+                    "flex h-8 items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-colors",
+                    props.mediaType === "video"
+                      ? "bg-background text-primary shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Video className="h-3.5 w-3.5" />
+                  Video
+                </button>
+              </div>
+            </div>
+          )}
+
+          {section.type === "hero" && props.mediaType === "video" ? (
+            <div className="space-y-2.5">
+              <Label className="text-xs">Hero Video</Label>
+              <input
+                ref={videoInputRef}
+                type="file"
+                accept="video/mp4,video/webm,video/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const url = URL.createObjectURL(file);
+                  update("videoUrl", url);
+                  e.target.value = "";
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => videoInputRef.current?.click()}
+                className="flex w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-page/60 px-3 py-4 text-center hover:border-primary/60 hover:bg-primary-soft/30 transition-colors cursor-pointer"
+              >
+                <Upload className="h-4 w-4 text-primary" />
+                <span className="text-xs font-medium text-foreground">
+                  Upload video
+                </span>
+                <span className="text-[11px] text-muted-foreground">
+                  MP4, WebM (single video, no slider)
+                </span>
+              </button>
+
+              <div className="flex items-center gap-1.5">
+                <Input
+                  value={props.videoUrl || ""}
+                  onChange={(e) => update("videoUrl", e.target.value)}
+                  placeholder="Or paste video URL (.mp4, .webm)..."
+                  className="h-8 text-xs"
+                />
+                {props.videoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => update("videoUrl", "")}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-destructive"
+                    aria-label="Clear video"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <ImageGalleryInput
+              images={
+                Array.isArray(props.images)
+                  ? props.images
+                  : props.imageUrl
+                    ? [props.imageUrl]
+                    : []
+              }
+              onChange={(nextImages) =>
+                updateSectionProps(section.id, {
+                  images: nextImages,
+                  imageUrl: nextImages[0] || "",
+                })
+              }
+            />
+          )}
+        </div>
       )}
 
       {"buttonLabel" in props && (

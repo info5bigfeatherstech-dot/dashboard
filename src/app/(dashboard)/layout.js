@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { Menu, Store } from "lucide-react";
 import Sidebar from "@/components/layout/Sidebar";
 import MobileSidebar from "@/components/layout/MobileSidebar";
@@ -13,8 +14,10 @@ export default function DashboardLayout({ children }) {
 
   return (
     <div className="min-h-screen bg-page flex">
-      <Sidebar />
-      <MobileSidebar />
+      <Suspense fallback={null}>
+        <Sidebar />
+        <MobileSidebar />
+      </Suspense>
 
       <div
         className={cn(
@@ -55,7 +58,9 @@ export default function DashboardLayout({ children }) {
           </div>
         </header>
 
-        <main className="flex-1 min-w-0">{children}</main>
+        <main className="flex-1 min-w-0">
+          <Suspense fallback={null}>{children}</Suspense>
+        </main>
       </div>
     </div>
   );
