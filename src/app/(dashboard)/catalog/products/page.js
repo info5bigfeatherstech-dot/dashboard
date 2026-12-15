@@ -12,24 +12,8 @@ import Pagination from "@/components/common/Pagination";
 import ProductCell from "@/components/common/ProductCell";
 import StatusBadge from "@/components/common/StatusBadge";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
+import ProductFormDialog from "@/components/products/ProductFormDialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { useTableState } from "@/hooks/useTableState";
 import {
   useProducts,
@@ -83,14 +67,6 @@ export default function ProductsPage() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
-  const [form, setForm] = useState({
-    name: "",
-    sku: "",
-    category: "Apparel",
-    price: "",
-    stock: "",
-    status: "ACTIVE",
-  });
 
   const rows = listRes?.data ?? [];
   const meta = listRes?.meta ?? { total: 0, page: 1, limit: 10 };
@@ -98,43 +74,26 @@ export default function ProductsPage() {
 
   const openCreateSheet = () => {
     setEditingProduct(null);
-    setForm({
-      name: "",
-      sku: "",
-      category: "Apparel",
-      price: "",
-      stock: "",
-      status: "ACTIVE",
-    });
     setSheetOpen(true);
   };
 
   const openEditSheet = (row) => {
     setEditingProduct(row);
-    setForm({
-      name: row.name || "",
-      sku: row.sku || "",
-      category: row.category || "Apparel",
-      price: String(row.price ?? ""),
-      stock: String(row.stock ?? ""),
-      status: row.status === "OUT-OF-STOCK" ? "ACTIVE" : row.status || "ACTIVE",
-    });
     setSheetOpen(true);
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!form.name.trim() || !form.sku.trim()) {
+  const handleSubmit = (formPayload) => {
+    if (!formPayload.name.trim() || !formPayload.sku.trim()) {
       toast.error("Product name and SKU are required.");
       return;
     }
 
     if (editingProduct) {
       updateProduct.mutate(
-        { id: editingProduct.id, payload: form },
+        { id: editingProduct.id, payload: formPayload },
         {
           onSuccess: () => {
-            toast.success(`Updated "${form.name}".`);
+            toast.success(`Updated "${formPayload.name}".`);
             setSheetOpen(false);
             setEditingProduct(null);
           },
@@ -143,9 +102,9 @@ export default function ProductsPage() {
       return;
     }
 
-    createProduct.mutate(form, {
+    createProduct.mutate(formPayload, {
       onSuccess: () => {
-        toast.success(`Added "${form.name}" to catalog.`);
+        toast.success(`Added "${formPayload.name}" to catalog.`);
         setSheetOpen(false);
       },
     });
@@ -322,133 +281,16 @@ export default function ProductsPage() {
         />
       </div>
 
-      {/* Add / Edit Product Dialog */}
-      <Dialog
+      <ProductFormDialog
         open={sheetOpen}
         onOpenChange={(open) => {
           setSheetOpen(open);
           if (!open) setEditingProduct(null);
         }}
-      >
-        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto p-6">
-          <DialogHeader>
-            <DialogTitle>
-              {editingProduct ? "Edit Product" : "Add Product"}
-            </DialogTitle>
-            <DialogDescription>
-              {editingProduct
-                ? "Update product details, pricing, and inventory."
-                : "Create a new product in your store catalog."}
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4 mt-2">
-            <div className="space-y-2">
-              <Label htmlFor="prod-name">Product name</Label>
-              <Input
-                id="prod-name"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="e.g. Organic Cotton Shirt"
-                className="h-10"
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="prod-sku">SKU</Label>
-              <Input
-                id="prod-sku"
-                value={form.sku}
-                onChange={(e) => setForm({ ...form, sku: e.target.value })}
-                placeholder="e.g. SKU-SHRT-901"
-                className="h-10"
-                required
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Category</Label>
-                <Select
-                  value={form.category}
-                  onValueChange={(val) => setForm({ ...form, category: val })}
-                >
-                  <SelectTrigger className="w-full h-10">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Apparel">Apparel</SelectItem>
-                    <SelectItem value="Accessories">Accessories</SelectItem>
-                    <SelectItem value="Home & Living">Home & Living</SelectItem>
-                    <SelectItem value="Electronics">Electronics</SelectItem>
-                    <SelectItem value="Footwear">Footwear</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>Status</Label>
-                <Select
-                  value={form.status}
-                  onValueChange={(val) => setForm({ ...form, status: val })}
-                >
-                  <SelectTrigger className="w-full h-10">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ACTIVE">Active</SelectItem>
-                    <SelectItem value="DRAFT">Draft</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="prod-price">Price (₹)</Label>
-                <Input
-                  id="prod-price"
-                  type="number"
-                  min="0"
-                  value={form.price}
-                  onChange={(e) => setForm({ ...form, price: e.target.value })}
-                  placeholder="1499"
-                  className="h-10"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="prod-stock">Stock</Label>
-                <Input
-                  id="prod-stock"
-                  type="number"
-                  min="0"
-                  value={form.stock}
-                  onChange={(e) => setForm({ ...form, stock: e.target.value })}
-                  placeholder="25"
-                  className="h-10"
-                  required
-                />
-              </div>
-            </div>
-            <DialogFooter className="pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setSheetOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                disabled={createProduct.isPending || updateProduct.isPending}
-              >
-                {createProduct.isPending || updateProduct.isPending
-                  ? "Saving..."
-                  : editingProduct
-                  ? "Save changes"
-                  : "Save product"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+        product={editingProduct}
+        onSubmit={handleSubmit}
+        isSaving={createProduct.isPending || updateProduct.isPending}
+      />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
