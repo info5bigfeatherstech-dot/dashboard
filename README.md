@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Digital Showroom — E-Commerce Admin Dashboard
 
-## Getting Started
+A clean, responsive, API-ready e-commerce admin dashboard and storefront builder built with **Next.js (App Router, JavaScript)**, **Tailwind CSS**, **shadcn/ui**, **TanStack Query**, **Axios**, and **Zustand**.
 
-First, run the development server:
+## Folder Structure
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```text
+src/
+  app/
+    layout.js                 # Inter font + QueryProvider + Toaster
+    page.js                   # Redirects to /orders
+    (dashboard)/
+      layout.js               # DashboardLayout (Sidebar + MobileSidebar + Topbar)
+      orders/page.js
+      home/page.js
+      catalog/
+        products/page.js
+        collections/page.js
+        reviews/page.js
+        wishlists/page.js
+      grow/page.js
+      utilities/page.js
+      website/
+        templates/page.js
+        pages/page.js
+        customize/page.js
+      ecommerce/page.js
+      marketing/page.js
+      customers/page.js
+      settings/page.js
+  components/
+    ui/                       # shadcn/ui primitives
+    layout/                   # Sidebar, SidebarItem, MobileSidebar, PageHeader, PageShell
+    common/                   # StatCard, DataTable, TableToolbar, Pagination, StatusBadge, etc.
+    website-builder/          # TemplateCard, SectionList, SectionEditor, LivePreview, ThemeSettings, sections/
+  config/
+    navigation.js             # Single source of truth for sidebar tabs
+  hooks/                      # TanStack Query hooks + useTableState
+  services/                   # Axios instance (api.js) + per-module service functions
+  store/                      # Zustand stores (sidebar + website builder)
+  mock/                       # Dummy datasets per module
+  lib/                        # utils.js, formatters.js, mockHelpers.js
+  providers/                  # QueryProvider.js
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Architecture & Data Flow
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+All data fetching follows one strict pipeline:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```text
+Page -> Custom Hook (TanStack Query) -> Service Function -> Axios Instance -> (Mock Data OR Real API)
+```
 
-## Learn More
+Pages never import from `src/mock/*` directly.
 
-To learn more about Next.js, take a look at the following resources:
+## Switching from Mock Data to Real API
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Open `.env.local`:
+   ```env
+   NEXT_PUBLIC_USE_MOCK=false
+   NEXT_PUBLIC_API_BASE_URL=https://api.yourstore.com/v1
+   ```
+2. Each service file in `src/services/*.service.js` already checks `process.env.NEXT_PUBLIC_USE_MOCK === "true"` and falls back to `api.get(...)` / `api.post(...)` / `api.put(...)` / `api.delete(...)`.
+3. Update only the endpoint paths or response mapping in `src/services/*.service.js` if your backend schema differs. Pages and UI components require zero changes.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How to Add a New Page in 4 Steps
 
-## Deploy on Vercel
+1. **Mock (`src/mock/myModule.js`)**: Export realistic dummy data (`{ data: [...], meta: { total, page, limit } }`).
+2. **Service (`src/services/myModule.service.js`)**: Export async functions checking `NEXT_PUBLIC_USE_MOCK === "true"` with `mockDelay()`, otherwise calling `api.get(...)`.
+3. **Hook (`src/hooks/useMyModule.js`)**: Wrap `useQuery` / `useMutation` with clear `queryKey`s.
+4. **Page (`src/app/(dashboard)/my-module/page.js`)**: Compose `PageShell`, `PageHeader`, `StatCardGrid`, `TableToolbar`, `DataTable`, and `Pagination`, and register the route in `src/config/navigation.js`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Running Locally
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm install
+npm run dev
+```
