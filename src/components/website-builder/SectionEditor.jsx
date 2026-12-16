@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import ImageGalleryInput from "@/components/website-builder/ImageGalleryInput";
+import LogoBrandingFields from "@/components/website-builder/LogoBrandingFields";
+import SaveChangesButton from "@/components/website-builder/SaveChangesButton";
 import { cn } from "@/lib/utils";
 import {
   Select,
@@ -32,11 +34,28 @@ const VARIANT_OPTIONS = {
   ],
 };
 
-export default function SectionEditor({ section }) {
+export default function SectionEditor({ section, selectedSectionId }) {
   const videoInputRef = useRef(null);
   const updateSectionProps = useWebsiteBuilderStore(
     (s) => s.updateSectionProps,
   );
+
+  if (selectedSectionId === "header-logo") {
+    return (
+      <div className="space-y-4">
+        <div className="border-b border-border pb-2.5">
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            Editing Header
+          </p>
+          <h3 className="text-sm font-semibold text-foreground mt-0.5">
+            Store Logo &amp; Brand Name
+          </h3>
+        </div>
+        <LogoBrandingFields />
+        <SaveChangesButton />
+      </div>
+    );
+  }
 
   if (!section) {
     return (
@@ -289,6 +308,8 @@ export default function SectionEditor({ section }) {
           </Select>
         </div>
       )}
+
+      <SaveChangesButton />
     </div>
   );
 }

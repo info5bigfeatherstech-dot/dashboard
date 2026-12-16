@@ -109,9 +109,9 @@ export const DEFAULT_SECTION_TEMPLATES = {
     type: "footer",
     label: "Footer",
     props: {
-      brandName: "Digital Showroom",
-      tagline: "Thoughtfully designed products for modern Indian homes.",
-      copyright: "© 2026 Digital Showroom. All rights reserved.",
+      brandName: "Verve & Co.",
+      tagline: "Thoughtfully designed products for modern living.",
+      copyright: "© 2026 Verve & Co. All rights reserved.",
       variant: "simple",
     },
   },
@@ -120,10 +120,18 @@ export const DEFAULT_SECTION_TEMPLATES = {
 export const INITIAL_WEBSITE_CONFIG = {
   template: "modern",
   theme: {
+    brandName: "Verve & Co.",
+    logoUrl: "",
     primaryColor: "#2563EB",
     backgroundColor: "#FFFFFF",
     fontFamily: "Inter",
     radius: 8,
+    navLinks: [
+      { label: "Home", href: "/" },
+      { label: "Shop", href: "/shop" },
+      { label: "Wishlist", href: "/wishlist" },
+      { label: "Profile", href: "/profile" },
+    ],
   },
   pages: [
     {

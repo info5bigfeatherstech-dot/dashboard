@@ -120,7 +120,7 @@ export default function OrdersPage() {
           className="h-8 w-8 text-muted-foreground hover:text-primary"
           onClick={(e) => {
             e.stopPropagation();
-            router.push(`/orders/${row.id}`);
+            router.push(`/admin/orders/${row.id}`);
           }}
           aria-label={`View order ${row.id}`}
         >
@@ -201,7 +201,7 @@ export default function OrdersPage() {
           isError={isError}
           error={error}
           onRetry={refetch}
-          onRowClick={(row) => router.push(`/orders/${row.id}`)}
+          onRowClick={(row) => router.push(`/admin/orders/${row.id}`)}
           renderMobileCard={(row) => (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">

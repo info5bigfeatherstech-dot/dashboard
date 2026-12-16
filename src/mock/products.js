@@ -15,7 +15,7 @@ export const PRODUCTS_DATA = [
     price: 1899,
     stock: 45,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=120&h=120&fit=crop",
+    image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&h=600&fit=crop",
   },
   {
     id: "prod-2",
@@ -26,7 +26,7 @@ export const PRODUCTS_DATA = [
     price: 3499,
     stock: 18,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=120&h=120&fit=crop",
+    image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&h=600&fit=crop",
   },
   {
     id: "prod-3",
@@ -37,7 +37,7 @@ export const PRODUCTS_DATA = [
     price: 2750,
     stock: 0,
     status: "OUT-OF-STOCK",
-    image: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=120&h=120&fit=crop",
+    image: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=600&h=600&fit=crop",
   },
   {
     id: "prod-4",
@@ -48,7 +48,7 @@ export const PRODUCTS_DATA = [
     price: 6499,
     stock: 32,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=120&h=120&fit=crop",
+    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=600&fit=crop",
   },
   {
     id: "prod-5",
@@ -59,7 +59,7 @@ export const PRODUCTS_DATA = [
     price: 1450,
     stock: 64,
     status: "ACTIVE",
-    image: "",
+    image: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600&h=600&fit=crop",
   },
   {
     id: "prod-6",
@@ -70,7 +70,7 @@ export const PRODUCTS_DATA = [
     price: 4200,
     stock: 9,
     status: "DRAFT",
-    image: "",
+    image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&h=600&fit=crop",
   },
   {
     id: "prod-7",
@@ -81,7 +81,7 @@ export const PRODUCTS_DATA = [
     price: 3999,
     stock: 27,
     status: "ACTIVE",
-    image: "",
+    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&h=600&fit=crop",
   },
   {
     id: "prod-8",
@@ -92,7 +92,7 @@ export const PRODUCTS_DATA = [
     price: 2199,
     stock: 0,
     status: "OUT-OF-STOCK",
-    image: "",
+    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&h=600&fit=crop",
   },
   {
     id: "prod-9",
@@ -103,7 +103,7 @@ export const PRODUCTS_DATA = [
     price: 5499,
     stock: 14,
     status: "ACTIVE",
-    image: "",
+    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=600&fit=crop",
   },
   {
     id: "prod-10",
@@ -114,7 +114,7 @@ export const PRODUCTS_DATA = [
     price: 799,
     stock: 80,
     status: "ACTIVE",
-    image: "",
+    image: "https://images.unsplash.com/photo-1603006905003-be475563bc59?w=600&h=600&fit=crop",
   },
   {
     id: "prod-11",
@@ -125,7 +125,7 @@ export const PRODUCTS_DATA = [
     price: 2899,
     stock: 12,
     status: "DRAFT",
-    image: "",
+    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&h=600&fit=crop",
   },
   {
     id: "prod-12",
@@ -136,6 +136,6 @@ export const PRODUCTS_DATA = [
     price: 4899,
     stock: 21,
     status: "ACTIVE",
-    image: "",
+    image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600&h=600&fit=crop",
   },
 ];

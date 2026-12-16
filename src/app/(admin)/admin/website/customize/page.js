@@ -61,7 +61,10 @@ export default function WebsiteCustomizePage() {
         <TabsTrigger value="theme">Theme</TabsTrigger>
       </TabsList>
       <TabsContent value="section">
-        <SectionEditor section={selectedSection} />
+        <SectionEditor
+          section={selectedSection}
+          selectedSectionId={selectedSectionId}
+        />
       </TabsContent>
       <TabsContent value="theme">
         <ThemeSettings />

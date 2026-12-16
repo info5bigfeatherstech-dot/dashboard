@@ -15,7 +15,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Eye, EyeOff, Trash2, Plus } from "lucide-react";
+import { GripVertical, Eye, EyeOff, Trash2, Plus, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -161,6 +161,25 @@ export default function SectionList({ sections = [] }) {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      <button
+        type="button"
+        onClick={() => selectSection("header-logo")}
+        className={cn(
+          "flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-sm cursor-pointer transition-colors",
+          selectedSectionId === "header-logo"
+            ? "border-primary bg-primary-soft/60 text-foreground"
+            : "border-border bg-background hover:bg-muted/50"
+        )}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <Store className="h-4 w-4 text-primary shrink-0" />
+          <span className="truncate font-medium">Header &amp; Logo</span>
+        </div>
+        <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+          Brand
+        </span>
+      </button>
 
       <DndContext
         sensors={sensors}

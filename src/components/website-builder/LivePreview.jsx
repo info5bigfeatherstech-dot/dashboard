@@ -65,14 +65,41 @@ export default function LivePreview({ page }) {
             backgroundColor: theme.backgroundColor || "#FFFFFF",
           }}
         >
-          {/* Mini Storefront Navbar */}
-          <div className="flex items-center justify-between border-b border-gray-200 px-6 py-3 bg-white">
-            <span className="text-sm font-bold text-gray-900">digital SHOWROOM</span>
+          {/* Mini Storefront Navbar (clickable to edit Logo & Brand) */}
+          <div
+            onClick={() => selectSection("header-logo")}
+            title="Click to edit store logo and brand name"
+            className={cn(
+              "flex items-center justify-between border-b border-gray-200 px-6 py-3 bg-white cursor-pointer transition-all",
+              selectedSectionId === "header-logo" &&
+                "ring-2 ring-inset ring-primary/70"
+            )}
+          >
+            <div className="flex items-center gap-2">
+              {theme.logoUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={theme.logoUrl}
+                  alt={theme.brandName || "Store logo"}
+                  className="h-6 w-auto max-w-[90px] object-contain"
+                />
+              )}
+              <span className="text-sm font-bold text-gray-900">
+                {theme.brandName || "digital SHOWROOM"}
+              </span>
+            </div>
             <div className="hidden sm:flex items-center gap-4 text-xs text-gray-600">
-              <span>Home</span>
-              <span>Shop</span>
-              <span>About</span>
-              <span>Contact</span>
+              {(Array.isArray(theme.navLinks)
+                ? theme.navLinks
+                : [
+                    { label: "Home", href: "/" },
+                    { label: "Shop", href: "/shop" },
+                    { label: "Wishlist", href: "/wishlist" },
+                    { label: "Profile", href: "/profile" },
+                  ]
+              ).map((item, idx) => (
+                <span key={idx}>{item.label || "Link"}</span>
+              ))}
             </div>
           </div>
 

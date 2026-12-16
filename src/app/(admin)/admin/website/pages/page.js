@@ -52,7 +52,7 @@ export default function WebsitePagesPage() {
 
   const handleEditPage = (pageId) => {
     setActivePage(pageId);
-    router.push("/website/customize");
+    router.push("/admin/website/customize");
   };
 
   const columns = [
