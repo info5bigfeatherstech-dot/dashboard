@@ -2,7 +2,9 @@ import api from "@/services/api";
 import { REVIEWS_DATA, REVIEW_STATS } from "@/mock/reviews";
 import { mockDelay, paginateMockData } from "@/lib/mockHelpers";
 
-const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
+const USE_MOCK =
+  process.env.NEXT_PUBLIC_USE_MOCK === "true" ||
+  !process.env.NEXT_PUBLIC_API_BASE_URL;
 
 let mockReviews = [...REVIEWS_DATA];
 

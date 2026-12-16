@@ -2,7 +2,9 @@ import api from "@/services/api";
 import { INITIAL_WEBSITE_CONFIG, WEBSITE_TEMPLATES } from "@/mock/website";
 import { mockDelay } from "@/lib/mockHelpers";
 
-const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
+const USE_MOCK =
+  process.env.NEXT_PUBLIC_USE_MOCK === "true" ||
+  !process.env.NEXT_PUBLIC_API_BASE_URL;
 const STORAGE_KEY = "digital-showroom-website-config";
 
 let mockWebsiteConfig = JSON.parse(JSON.stringify(INITIAL_WEBSITE_CONFIG));

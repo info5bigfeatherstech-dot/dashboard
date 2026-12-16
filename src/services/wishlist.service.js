@@ -2,7 +2,9 @@ import api from "@/services/api";
 import { WISHLIST_ITEMS, WISHLIST_STATS } from "@/mock/wishlist";
 import { mockDelay, paginateMockData } from "@/lib/mockHelpers";
 
-const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
+const USE_MOCK =
+  process.env.NEXT_PUBLIC_USE_MOCK === "true" ||
+  !process.env.NEXT_PUBLIC_API_BASE_URL;
 
 const SORT_MAP = {
   wishlisted_desc: (a, b) => b.wishlistedBy - a.wishlistedBy,

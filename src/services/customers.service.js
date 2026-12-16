@@ -2,7 +2,9 @@ import api from "@/services/api";
 import { CUSTOMERS_DATA, CUSTOMER_STATS } from "@/mock/customers";
 import { mockDelay, paginateMockData } from "@/lib/mockHelpers";
 
-const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
+const USE_MOCK =
+  process.env.NEXT_PUBLIC_USE_MOCK === "true" ||
+  !process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export async function getCustomers(params = {}) {
   if (USE_MOCK) {
