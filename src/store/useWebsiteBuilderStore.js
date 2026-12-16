@@ -14,6 +14,9 @@ export const useWebsiteBuilderStore = create(
       activePageId: "page-home",
       selectedSectionId: "sec-1",
       device: "desktop", // "desktop" | "tablet" | "mobile"
+      _hasHydrated: false,
+
+      setHasHydrated: (state) => set({ _hasHydrated: state }),
 
       setConfig: (config) =>
         set((state) => ({
@@ -187,6 +190,9 @@ export const useWebsiteBuilderStore = create(
     {
       name: WEBSITE_CONFIG_STORAGE_KEY,
       partialize: (state) => ({ config: state.config }),
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      },
     }
   )
 );

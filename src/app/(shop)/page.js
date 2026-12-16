@@ -70,6 +70,20 @@ export default function StorefrontHomePage() {
     0,
     8
   );
+  const newArrivals = PRODUCTS_DATA.filter((p) => p.status === "ACTIVE")
+    .slice(-4)
+    .reverse();
+  const under599 = PRODUCTS_DATA.filter(
+    (p) => p.status === "ACTIVE" && p.price <= 599
+  ).slice(0, 4);
+  const electronicsPicks = PRODUCTS_DATA.filter(
+    (p) => p.status === "ACTIVE" && p.category === "Electronics"
+  ).slice(0, 4);
+  const homeLifestylePicks = PRODUCTS_DATA.filter(
+    (p) =>
+      p.status === "ACTIVE" &&
+      (p.category === "Home & Living" || p.category === "Accessories")
+  ).slice(0, 4);
 
   return (
     <div className="bg-white">
@@ -280,6 +294,125 @@ export default function StorefrontHomePage() {
         </div>
       </section>
 
+      {/* New Arrivals */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
+          <div>
+            <p
+              className="text-xs font-semibold uppercase tracking-wider"
+              style={{ color: primaryColor }}
+            >
+              Fresh Drops
+            </p>
+            <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+              New Arrivals
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">
+              Just landed in our store — explore the latest styles and essentials.
+            </p>
+          </div>
+          <Link
+            href="/shop"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
+            style={{ color: primaryColor }}
+          >
+            Shop New Arrivals
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+          {newArrivals.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              primaryColor={primaryColor}
+              radius={radius}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Products Under ₹599 */}
+      <section className="border-t border-gray-100 bg-[#FAF6F0]/55">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
+            <div>
+              <p
+                className="text-xs font-semibold uppercase tracking-wider"
+                style={{ color: primaryColor }}
+              >
+                Pocket-Friendly Picks
+              </p>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+                Products Under ₹599
+              </h2>
+              <p className="mt-1 text-sm text-gray-500">
+                Everyday essentials and thoughtful gifts without stretching your budget.
+              </p>
+            </div>
+            <Link
+              href="/shop?maxPrice=599"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
+              style={{ color: primaryColor }}
+            >
+              View All Under ₹599
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            {under599.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                primaryColor={primaryColor}
+                radius={radius}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Trending in Electronics */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
+          <div>
+            <p
+              className="text-xs font-semibold uppercase tracking-wider"
+              style={{ color: primaryColor }}
+            >
+              Tech &amp; Audio
+            </p>
+            <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+              Trending in Electronics
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">
+              Top-rated gadgets, audio gear, and everyday desk upgrades.
+            </p>
+          </div>
+          <Link
+            href="/shop?category=Electronics"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
+            style={{ color: primaryColor }}
+          >
+            Shop Electronics
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+          {electronicsPicks.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              primaryColor={primaryColor}
+              radius={radius}
+            />
+          ))}
+        </div>
+      </section>
+
       {/* Promo Campaign Banner */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div
@@ -314,6 +447,47 @@ export default function StorefrontHomePage() {
               Claim Offer Now
               <ArrowRight className="h-4 w-4" />
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Home & Lifestyle Picks */}
+      <section className="border-t border-gray-100 bg-gray-50/40">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
+            <div>
+              <p
+                className="text-xs font-semibold uppercase tracking-wider"
+                style={{ color: primaryColor }}
+              >
+                Curated Living
+              </p>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+                Home &amp; Lifestyle Favorites
+              </h2>
+              <p className="mt-1 text-sm text-gray-500">
+                Warm accents, handcrafted ceramics, and carry-all essentials.
+              </p>
+            </div>
+            <Link
+              href="/shop?category=Home%20%26%20Living"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
+              style={{ color: primaryColor }}
+            >
+              Explore Home &amp; Living
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            {homeLifestylePicks.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                primaryColor={primaryColor}
+                radius={radius}
+              />
+            ))}
           </div>
         </div>
       </section>

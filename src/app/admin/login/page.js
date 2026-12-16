@@ -17,8 +17,8 @@ export default function AdminLoginPage() {
   const hasHydrated = useAuthStore((s) => s._hasHydrated);
   const login = useAuthStore((s) => s.login);
 
-  const [email, setEmail] = useState("admin@digitalshowroom.in");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState("admin@verveandco.in");
+  const [password, setPassword] = useState("verve@2026");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -86,7 +86,7 @@ export default function AdminLoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@digitalshowroom.in"
+                  placeholder="admin@verveandco.in"
                   className="pl-9 h-10 text-sm"
                 />
               </div>
@@ -140,10 +140,10 @@ export default function AdminLoginPage() {
           <div className="rounded-lg border border-border bg-page px-3.5 py-2.5 text-xs text-muted-foreground space-y-1">
             <p className="font-medium text-foreground">Demo Admin Credentials</p>
             <p>
-              Email: <code className="text-foreground">admin@digitalshowroom.in</code>
+              Email: <code className="text-foreground">admin@verveandco.in</code>
             </p>
             <p>
-              Password: <code className="text-foreground">admin123</code>
+              Password: <code className="text-foreground">verve@2026</code>
             </p>
           </div>
         </div>

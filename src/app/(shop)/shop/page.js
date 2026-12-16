@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 function ShopCatalogContent() {
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get("category") || "All";
+  const maxPriceParam = Number(searchParams.get("maxPrice") || 0);
 
   const theme = useWebsiteBuilderStore((s) => s.config.theme);
   const primaryColor = theme?.primaryColor || "#2563EB";
@@ -42,6 +43,10 @@ function ShopCatalogContent() {
       );
     }
 
+    if (maxPriceParam > 0) {
+      list = list.filter((p) => p.price <= maxPriceParam);
+    }
+
     if (search.trim()) {
       const q = search.trim().toLowerCase();
       list = list.filter(
@@ -59,7 +64,7 @@ function ShopCatalogContent() {
     }
 
     return list;
-  }, [search, selectedCategory, sortBy]);
+  }, [search, selectedCategory, sortBy, maxPriceParam]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
@@ -67,7 +72,7 @@ function ShopCatalogContent() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-            All Products
+            {maxPriceParam > 0 ? `Products Under ₹${maxPriceParam}` : "All Products"}
           </h1>
           <p className="text-sm text-gray-500">
             Showing {filteredProducts.length}{" "}
