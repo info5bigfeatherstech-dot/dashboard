@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { PRODUCTS_DATA } from "@/mock/products";
 import ProductCard from "@/components/shop/ProductCard";
+import BrandLogo from "@/components/shop/BrandLogo";
 import { useWebsiteBuilderStore } from "@/store/useWebsiteBuilderStore";
 
 const CATEGORY_CARDS = [
@@ -496,24 +497,12 @@ export default function StorefrontHomePage() {
       <footer className="border-t border-[#EAE2D6] bg-[#FAF6F0] text-gray-700 px-4 sm:px-6 lg:px-8 py-12">
         <div className="mx-auto max-w-7xl grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3 sm:col-span-2">
-            <div className="flex items-center gap-2.5">
-              {theme?.logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={theme.logoUrl}
-                  alt={brandName}
-                  className="h-8 w-auto max-w-[120px] rounded bg-white p-0.5 object-contain"
-                />
-              ) : (
-                <div
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-white"
-                  style={{ backgroundColor: primaryColor }}
-                >
-                  <Store className="h-4 w-4" />
-                </div>
-              )}
-              <span className="text-base font-bold text-gray-900">{brandName}</span>
-            </div>
+            <BrandLogo
+              logoUrl={theme?.logoUrl}
+              brandName={brandName}
+              primaryColor={primaryColor}
+              size="sm"
+            />
             <p className="text-xs sm:text-sm text-gray-600 max-w-md leading-relaxed">
               Thoughtfully designed apparel, homeware, and tech essentials
               crafted for modern living.

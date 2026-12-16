@@ -15,6 +15,7 @@ import {
 import { useWebsiteBuilderStore } from "@/store/useWebsiteBuilderStore";
 import { useShopStore } from "@/store/useShopStore";
 import CartDrawer from "@/components/shop/CartDrawer";
+import BrandLogo from "@/components/shop/BrandLogo";
 import { cn } from "@/lib/utils";
 
 export default function ShopNavbar() {
@@ -56,25 +57,12 @@ export default function ShopNavbar() {
       <header className="border-b border-gray-200/80 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Brand / Custom Logo */}
-          <Link href="/" className="flex items-center gap-2.5 min-w-0 group">
-            {theme?.logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={theme.logoUrl}
-                alt={brandName}
-                className="h-9 w-auto max-w-[140px] object-contain"
-              />
-            ) : (
-              <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white shadow-xs transition-transform group-hover:scale-105"
-                style={{ backgroundColor: primaryColor }}
-              >
-                <Store className="h-4 w-4" />
-              </div>
-            )}
-            <span className="truncate text-base sm:text-lg font-bold tracking-tight text-gray-900">
-              {brandName}
-            </span>
+          <Link href="/" className="min-w-0 transition-opacity hover:opacity-90">
+            <BrandLogo
+              logoUrl={theme?.logoUrl}
+              brandName={brandName}
+              primaryColor={primaryColor}
+            />
           </Link>
 
           {/* Desktop Nav */}

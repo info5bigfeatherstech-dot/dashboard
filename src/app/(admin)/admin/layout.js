@@ -3,7 +3,7 @@
 import { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ExternalLink, LogOut, Menu, Store } from "lucide-react";
+import { ExternalLink, LogOut, Menu } from "lucide-react";
 import Sidebar from "@/components/layout/Sidebar";
 import MobileSidebar from "@/components/layout/MobileSidebar";
 import { useSidebarStore } from "@/store/useSidebarStore";
@@ -69,11 +69,16 @@ export default function AdminLayout({ children }) {
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                <Store className="h-3.5 w-3.5" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/verve-logo.jpg"
+                  alt="Verve & Co."
+                  className="h-full w-full object-contain scale-[1.8] mix-blend-multiply"
+                />
               </div>
               <span className="text-sm font-bold tracking-tight text-foreground">
-                digital SHOWROOM
+                Verve &amp; Co.
               </span>
             </div>
           </div>

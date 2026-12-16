@@ -1,6 +1,6 @@
 "use client";
 
-import { PanelLeftClose, PanelLeftOpen, Wallet, Store } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Wallet } from "lucide-react";
 import { NAVIGATION_ITEMS } from "@/config/navigation";
 import { useSidebarStore } from "@/store/useSidebarStore";
 import SidebarItem from "@/components/layout/SidebarItem";
@@ -24,23 +24,33 @@ export function SidebarContent({
       >
         {!isCollapsed && (
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
-              <Store className="h-4 w-4" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/verve-logo.jpg"
+                alt="Verve & Co."
+                className="h-full w-full object-contain scale-[1.8] mix-blend-multiply"
+              />
             </div>
             <div className="leading-tight truncate">
-              <span className="block text-[11px] font-medium lowercase tracking-wide text-foreground">
-                digital
-              </span>
               <span className="block text-sm font-bold tracking-tight text-foreground">
-                SHOWROOM
+                Verve &amp; Co.
+              </span>
+              <span className="block text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                Admin Panel
               </span>
             </div>
           </div>
         )}
 
         {isCollapsed && (
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
-            <Store className="h-4 w-4" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/verve-logo.jpg"
+              alt="Verve & Co."
+              className="h-full w-full object-contain scale-[1.8] mix-blend-multiply"
+            />
           </div>
         )}
       </div>

@@ -10,8 +10,8 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "Digital Showroom — Admin Dashboard",
-  description: "E-commerce admin dashboard and storefront builder",
+  title: "Verve & Co. — E-Commerce & Admin",
+  description: "Modern e-commerce storefront and admin dashboard",
 };
 
 export default function RootLayout({ children }) {
