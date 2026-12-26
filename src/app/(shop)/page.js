@@ -60,11 +60,17 @@ const CATEGORY_CARDS = [
 
 export default function StorefrontHomePage() {
   const theme = useWebsiteBuilderStore((s) => s.config.theme);
-  const primaryColor = theme?.primaryColor || "#2563EB";
+  const primaryColor =
+    !theme?.primaryColor || theme.primaryColor === "#2563EB"
+      ? "#0B245B"
+      : theme.primaryColor;
+  const accentColor = "#FF6B00";
   const radius = theme?.radius ?? 8;
   const brandName =
-    !theme?.brandName || theme.brandName === "Digital Showroom"
-      ? "Verve & Co."
+    !theme?.brandName ||
+    theme.brandName === "Digital Showroom" ||
+    theme.brandName === "Verve & Co."
+      ? "DigiVentureX"
       : theme.brandName;
 
   const bestsellers = PRODUCTS_DATA.filter((p) => p.status === "ACTIVE").slice(
@@ -124,7 +130,7 @@ export default function StorefrontHomePage() {
                   href="/shop"
                   className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold text-white hover:opacity-95 transition-all"
                   style={{
-                    backgroundColor: primaryColor,
+                    backgroundColor: accentColor,
                     borderRadius: `${radius}px`,
                   }}
                 >
@@ -133,7 +139,7 @@ export default function StorefrontHomePage() {
                 </Link>
                 <Link
                   href="/shop?category=Apparel"
-                  className="inline-flex items-center gap-2 border border-white/30 bg-white/10 backdrop-blur-sm px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
+                  className="inline-flex items-center gap-2 border border-white/30 bg-[#0B245B]/80 backdrop-blur-sm px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#0B245B] transition-colors"
                   style={{ borderRadius: `${radius}px` }}
                 >
                   Explore Apparel
@@ -442,8 +448,8 @@ export default function StorefrontHomePage() {
             </div>
             <Link
               href="/shop"
-              className="inline-flex items-center justify-center gap-2 bg-white px-7 py-3.5 text-sm font-bold shadow-sm hover:bg-gray-50 transition-colors shrink-0"
-              style={{ color: primaryColor, borderRadius: `${radius}px` }}
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-bold text-white shadow-sm hover:opacity-95 transition-opacity shrink-0"
+              style={{ backgroundColor: accentColor, borderRadius: `${radius}px` }}
             >
               Claim Offer Now
               <ArrowRight className="h-4 w-4" />

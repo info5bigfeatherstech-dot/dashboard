@@ -18,38 +18,28 @@ export function SidebarContent({
       {/* Brand Header */}
       <div
         className={cn(
-          "flex h-16 shrink-0 items-center px-4",
-          isCollapsed ? "justify-center px-2" : "justify-between",
+          "flex h-24 shrink-0 items-center justify-center",
+          isCollapsed ? "px-2" : "px-4",
         )}
       >
         {!isCollapsed && (
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/verve-logo.jpg"
-                alt="Verve & Co."
-                className="h-full w-full object-contain scale-[1.8] mix-blend-multiply"
-              />
-            </div>
-            <div className="leading-tight truncate">
-              <span className="block text-sm font-bold tracking-tight text-foreground">
-                Verve &amp; Co.
-              </span>
-              <span className="block text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                Admin Panel
-              </span>
-            </div>
+          <div className="flex items-center justify-center min-w-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/digiventurex-logo.jpg"
+              alt="DigiVentureX"
+              className="h-20 w-auto max-w-[230px] shrink-0 object-contain mix-blend-multiply"
+            />
           </div>
         )}
 
         {isCollapsed && (
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/verve-logo.jpg"
-              alt="Verve & Co."
-              className="h-full w-full object-contain scale-[1.8] mix-blend-multiply"
+              src="/digiventurex-logo.jpg"
+              alt="DigiVentureX"
+              className="h-full w-full object-contain mix-blend-multiply"
             />
           </div>
         )}

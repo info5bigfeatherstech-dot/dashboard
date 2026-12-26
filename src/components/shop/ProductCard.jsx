@@ -6,7 +6,9 @@ import { toast } from "sonner";
 import { useShopStore } from "@/store/useShopStore";
 import { cn } from "@/lib/utils";
 
-export default function ProductCard({ product, primaryColor = "#2563EB", radius = 8 }) {
+export default function ProductCard({ product, primaryColor = "#0B245B", radius = 8 }) {
+  const effectivePrimary =
+    !primaryColor || primaryColor === "#2563EB" ? "#0B245B" : primaryColor;
   const addToCart = useShopStore((s) => s.addToCart);
   const toggleWishlist = useShopStore((s) => s.toggleWishlist);
   const wishlist = useShopStore((s) => s.wishlist);
@@ -120,7 +122,7 @@ export default function ProductCard({ product, primaryColor = "#2563EB", radius 
                 : "hover:opacity-90 active:scale-95 cursor-pointer shadow-xs"
             )}
             style={{
-              backgroundColor: isOutOfStock ? undefined : primaryColor,
+              backgroundColor: isOutOfStock ? undefined : effectivePrimary,
               borderRadius: `${Math.min(radius, 8)}px`,
             }}
           >

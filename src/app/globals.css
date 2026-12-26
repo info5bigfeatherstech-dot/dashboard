@@ -55,19 +55,19 @@
   --card-foreground: #111827;
   --popover: #ffffff;
   --popover-foreground: #111827;
-  --primary: #2563eb;
+  --primary: #0b245b;
   --primary-foreground: #ffffff;
-  --primary-soft: #eff6ff;
+  --primary-soft: #eff4ff;
   --secondary: #f3f4f6;
   --secondary-foreground: #111827;
   --muted: #f3f4f6;
   --muted-foreground: #6b7280;
-  --accent: #eff6ff;
-  --accent-foreground: #2563eb;
+  --accent: #fff7ed;
+  --accent-foreground: #ea580c;
   --destructive: #dc2626;
   --border: #e5e7eb;
   --input: #e5e7eb;
-  --ring: #2563eb;
+  --ring: #0b245b;
   --success: #15803d;
   --success-soft: #dcfce7;
   --warning: #b45309;
@@ -77,12 +77,12 @@
   --radius: 0.5rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #374151;
-  --sidebar-primary: #2563eb;
+  --sidebar-primary: #0b245b;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eff6ff;
-  --sidebar-accent-foreground: #2563eb;
+  --sidebar-accent: #eff4ff;
+  --sidebar-accent-foreground: #0b245b;
   --sidebar-border: #e5e7eb;
-  --sidebar-ring: #2563eb;
+  --sidebar-ring: #0b245b;
 }
 
 @layer base {

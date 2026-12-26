@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, Mail, Store, ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { Lock, Mail, ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,9 +62,12 @@ export default function AdminLoginPage() {
 
         <div className="rounded-xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col items-center text-center space-y-2">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <Store className="h-5 w-5" />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/digiventurex-logo.jpg"
+              alt="DigiVentureX"
+              className="h-36 w-auto object-contain mix-blend-multiply"
+            />
             <h1 className="text-xl font-bold tracking-tight text-foreground">
               Admin Portal Sign In
             </h1>

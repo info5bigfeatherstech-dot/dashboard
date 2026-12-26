@@ -120,9 +120,9 @@ export const DEFAULT_SECTION_TEMPLATES = {
 export const INITIAL_WEBSITE_CONFIG = {
   template: "modern",
   theme: {
-    brandName: "Verve & Co.",
+    brandName: "DigiVentureX",
     logoUrl: "",
-    primaryColor: "#2563EB",
+    primaryColor: "#0B245B",
     backgroundColor: "#FFFFFF",
     fontFamily: "Inter",
     radius: 8,

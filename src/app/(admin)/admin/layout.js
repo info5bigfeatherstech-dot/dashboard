@@ -69,17 +69,12 @@ export default function AdminLayout({ children }) {
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/verve-logo.jpg"
-                  alt="Verve & Co."
-                  className="h-full w-full object-contain scale-[1.8] mix-blend-multiply"
-                />
-              </div>
-              <span className="text-sm font-bold tracking-tight text-foreground">
-                Verve &amp; Co.
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/digiventurex-logo.jpg"
+                alt="DigiVentureX"
+                className="h-14 w-auto shrink-0 object-contain mix-blend-multiply"
+              />
             </div>
           </div>
 

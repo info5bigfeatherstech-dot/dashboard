@@ -10,7 +10,7 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "Verve & Co. — E-Commerce & Admin",
+  title: "DigiVentureX — E-Commerce & Admin",
   description: "Modern e-commerce storefront and admin dashboard",
 };
 

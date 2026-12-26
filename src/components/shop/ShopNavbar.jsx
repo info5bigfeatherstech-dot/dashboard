@@ -29,10 +29,15 @@ export default function ShopNavbar() {
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = wishlist.length;
-  const primaryColor = theme?.primaryColor || "#2563EB";
+  const primaryColor =
+    !theme?.primaryColor || theme.primaryColor === "#2563EB"
+      ? "#0B245B"
+      : theme.primaryColor;
   const brandName =
-    !theme?.brandName || theme.brandName === "Digital Showroom"
-      ? "Verve & Co."
+    !theme?.brandName ||
+    theme.brandName === "Digital Showroom" ||
+    theme.brandName === "Verve & Co."
+      ? "DigiVentureX"
       : theme.brandName;
 
   const navLinks = Array.isArray(theme?.navLinks)
@@ -49,13 +54,17 @@ export default function ShopNavbar() {
       {/* Top Announcement Bar */}
       <div
         className="px-4 py-1.5 text-center text-[11px] font-medium tracking-wide text-white"
-        style={{ backgroundColor: primaryColor }}
+        style={{
+          background: `linear-gradient(90deg, ${primaryColor} 0%, #0F3478 50%, ${primaryColor} 100%)`,
+        }}
       >
-        Free Express Shipping on orders above ₹999 &nbsp;•&nbsp; Easy 14-Day Returns
+        Free Express Shipping on orders above ₹999 &nbsp;•&nbsp;{" "}
+        <span className="text-[#FF8A33] font-semibold">Use code FESTIVE15</span>{" "}
+        for 15% Off
       </div>
 
       <header className="border-b border-gray-200/80 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-24 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Brand / Custom Logo */}
           <Link href="/" className="min-w-0 transition-opacity hover:opacity-90">
             <BrandLogo
