@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import ShopNavbar from "@/components/shop/ShopNavbar";
+import ShopFooter from "@/components/shop/ShopFooter";
 import { useWebsiteBuilderStore } from "@/store/useWebsiteBuilderStore";
 
 export default function ShopLayout({ children }) {
@@ -24,6 +25,9 @@ export default function ShopLayout({ children }) {
       <main className="flex-1">
         <Suspense fallback={null}>{children}</Suspense>
       </main>
+      <Suspense fallback={null}>
+        <ShopFooter />
+      </Suspense>
     </div>
   );
 }

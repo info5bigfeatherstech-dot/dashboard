@@ -1,4 +1,9 @@
-import api, { USE_MOCK, USER_ACCESS_TOKEN_KEY } from "@/services/api";
+import api, {
+  AUTH_CONTEXT_USER,
+  USE_MOCK,
+  getAccessToken,
+} from "@/services/api";
+import { useCustomerAuthStore } from "@/store/useCustomerAuthStore";
 import { mockDelay } from "@/lib/mockHelpers";
 
 const MOCK_CART_KEY = "digiventurex_mock_cart";
@@ -6,7 +11,10 @@ const MOCK_CART_KEY = "digiventurex_mock_cart";
 function isLocalCartOnly() {
   if (USE_MOCK) return true;
   if (typeof window === "undefined") return true;
-  return !window.localStorage.getItem(USER_ACCESS_TOKEN_KEY);
+  return (
+    !getAccessToken(AUTH_CONTEXT_USER) &&
+    !useCustomerAuthStore.getState().isAuthenticated
+  );
 }
 
 function readMockCart() {

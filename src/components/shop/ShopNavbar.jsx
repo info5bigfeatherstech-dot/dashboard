@@ -26,6 +26,10 @@ export default function ShopNavbar() {
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -82,7 +86,7 @@ export default function ShopNavbar() {
       </div>
 
       <header className="border-b border-gray-200/80 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 sm:gap-6 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 md:h-20 max-w-7xl items-center justify-between gap-2 sm:gap-6 px-3 sm:px-6 lg:px-8">
           {/* Left: Brand / Custom Logo */}
           <Link href="/" className="min-w-0 shrink-0 transition-opacity hover:opacity-90">
             <BrandLogo

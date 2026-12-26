@@ -15,6 +15,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 function ShopCatalogContent() {
@@ -38,6 +44,7 @@ function ShopCatalogContent() {
   );
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sortBy, setSortBy] = useState("featured");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search.trim()), 250);
@@ -147,27 +154,182 @@ function ShopCatalogContent() {
     setSortBy("featured");
   };
 
+  const renderFilterSections = () => (
+    <div className="space-y-6">
+      {/* Sort By */}
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Sort By
+        </p>
+        <Select value={sortBy} onValueChange={setSortBy}>
+          <SelectTrigger className="h-9 w-full text-xs bg-white capitalize">
+            <SelectValue placeholder="Sort by">
+              {sortBy === "price-asc"
+                ? "Price: Low to High"
+                : sortBy === "price-desc"
+                ? "Price: High to Low"
+                : "Featured"}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="featured">Featured</SelectItem>
+            <SelectItem value="price-asc">Price: Low to High</SelectItem>
+            <SelectItem value="price-desc">Price: High to Low</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Categories */}
+      <div className="space-y-2.5 border-t border-gray-100 pt-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Categories
+        </p>
+        <div className="thin-scrollbar flex flex-col gap-1.5 max-h-72 overflow-y-auto overflow-x-hidden pr-1.5">
+          {categories.map((cat) => {
+            const active =
+              selectedCategory.toLowerCase() === cat.value.toLowerCase() ||
+              selectedCategory.toLowerCase() === cat.label.toLowerCase();
+            return (
+              <button
+                key={cat.value}
+                type="button"
+                onClick={() => setSelectedCategory(cat.value)}
+                className={cn(
+                  "rounded-lg px-3 py-1.5 text-left text-xs font-medium transition-colors cursor-pointer",
+                  active
+                    ? "text-white font-semibold"
+                    : "text-gray-700 hover:bg-gray-100"
+                )}
+                style={active ? { backgroundColor: primaryColor } : undefined}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Price Range */}
+      <div className="space-y-2.5 border-t border-gray-100 pt-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Price Range
+        </p>
+        <div className="space-y-1.5">
+          {[
+            { id: "all", label: "All Prices" },
+            { id: "under-299", label: "Under ₹299" },
+            { id: "under-599", label: "Under ₹599" },
+            { id: "under-999", label: "Under ₹999" },
+            { id: "1000-plus", label: "₹1,000 & Above" },
+          ].map((opt) => (
+            <label
+              key={opt.id}
+              className="flex items-center gap-2.5 text-xs text-gray-700 cursor-pointer py-0.5"
+            >
+              <input
+                type="radio"
+                name="priceRange"
+                checked={priceRange === opt.id}
+                onChange={() => setPriceRange(opt.id)}
+                className="accent-[#0B245B] cursor-pointer"
+              />
+              <span
+                className={
+                  priceRange === opt.id ? "font-semibold text-gray-900" : ""
+                }
+              >
+                {opt.label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Availability */}
+      <div className="space-y-2.5 border-t border-gray-100 pt-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Availability
+        </p>
+        <label className="flex items-center gap-2.5 text-xs text-gray-700 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={inStockOnly}
+            onChange={(e) => setInStockOnly(e.target.checked)}
+            className="rounded border-gray-300 accent-[#0B245B] cursor-pointer"
+          />
+          <span>In Stock Only</span>
+        </label>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+    <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
             {maxPriceParam > 0 ? `Products Under ₹${maxPriceParam}` : "All Products"}
           </h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-xs sm:text-sm text-gray-500">
             Showing {filteredProducts.length}
             {totalCount > filteredProducts.length ? ` of ${totalCount}` : ""}{" "}
             {filteredProducts.length === 1 ? "product" : "products"}
           </p>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setMobileFiltersOpen(true)}
+          className="inline-flex lg:hidden items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-800 shadow-2xs hover:bg-gray-50 cursor-pointer"
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5" style={{ color: primaryColor }} />
+          Filters &amp; Sort
+          {hasActiveFilters && (
+            <span className="h-2 w-2 rounded-full bg-[#FF6B00]" />
+          )}
+        </button>
       </div>
 
-      {/* Two-Column Layout: Left Filters + Right Product Grid */}
+      {/* Mobile / Tablet Filter Drawer */}
+      <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
+        <SheetContent side="left" className="w-80 max-w-[85vw] flex flex-col p-0 bg-white">
+          <SheetHeader className="border-b border-gray-200 px-5 py-4 pr-12 flex flex-row items-center justify-between">
+            <SheetTitle className="text-sm font-bold text-gray-900 flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4" style={{ color: primaryColor }} />
+              Filters &amp; Sort
+            </SheetTitle>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="text-xs font-semibold text-[#FF6B00] hover:underline cursor-pointer"
+              >
+                Clear All
+              </button>
+            )}
+          </SheetHeader>
+          <div className="flex-1 overflow-y-auto p-5">
+            {renderFilterSections()}
+          </div>
+          <div className="border-t border-gray-200 p-4">
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen(false)}
+              className="w-full py-2.5 text-xs font-semibold text-white rounded-lg cursor-pointer"
+              style={{ backgroundColor: primaryColor }}
+            >
+              View {filteredProducts.length} Products
+            </button>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Two-Column Layout: Desktop Left Filters + Right Product Grid */}
       <div className="flex flex-col lg:flex-row gap-6 items-start">
-        {/* Left Filter Sidebar */}
+        {/* Desktop Filter Sidebar */}
         <aside
-          className="w-full lg:w-60 shrink-0 border border-gray-200 bg-white p-5 space-y-6 shadow-2xs lg:sticky lg:top-24"
+          className="hidden lg:block w-60 shrink-0 border border-gray-200 bg-white p-5 space-y-6 shadow-2xs lg:sticky lg:top-24"
           style={{ borderRadius: `${radius}px` }}
         >
           <div className="flex items-center justify-between border-b border-gray-100 pb-3">
@@ -186,118 +348,13 @@ function ShopCatalogContent() {
             )}
           </div>
 
-          {/* Sort By */}
-          <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Sort By
-            </p>
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="h-9 w-full text-xs bg-white capitalize">
-                <SelectValue placeholder="Sort by">
-                  {sortBy === "price-asc"
-                    ? "Price: Low to High"
-                    : sortBy === "price-desc"
-                    ? "Price: High to Low"
-                    : "Featured"}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="featured">Featured</SelectItem>
-                <SelectItem value="price-asc">Price: Low to High</SelectItem>
-                <SelectItem value="price-desc">Price: High to Low</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Categories */}
-          <div className="space-y-2.5 border-t border-gray-100 pt-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Categories
-            </p>
-            <div className="thin-scrollbar flex flex-wrap lg:flex-col lg:flex-nowrap gap-1.5 max-h-72 overflow-y-auto overflow-x-hidden pr-1.5">
-              {categories.map((cat) => {
-                const active =
-                  selectedCategory.toLowerCase() === cat.value.toLowerCase() ||
-                  selectedCategory.toLowerCase() === cat.label.toLowerCase();
-                return (
-                  <button
-                    key={cat.value}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat.value)}
-                    className={cn(
-                      "rounded-lg px-3 py-1.5 text-left text-xs font-medium transition-colors cursor-pointer",
-                      active
-                        ? "text-white font-semibold"
-                        : "text-gray-700 hover:bg-gray-100"
-                    )}
-                    style={
-                      active ? { backgroundColor: primaryColor } : undefined
-                    }
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Price Range */}
-          <div className="space-y-2.5 border-t border-gray-100 pt-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Price Range
-            </p>
-            <div className="space-y-1.5">
-              {[
-                { id: "all", label: "All Prices" },
-                { id: "under-299", label: "Under ₹299" },
-                { id: "under-599", label: "Under ₹599" },
-                { id: "under-999", label: "Under ₹999" },
-                { id: "1000-plus", label: "₹1,000 & Above" },
-              ].map((opt) => (
-                <label
-                  key={opt.id}
-                  className="flex items-center gap-2.5 text-xs text-gray-700 cursor-pointer py-0.5"
-                >
-                  <input
-                    type="radio"
-                    name="priceRange"
-                    checked={priceRange === opt.id}
-                    onChange={() => setPriceRange(opt.id)}
-                    className="accent-[#0B245B] cursor-pointer"
-                  />
-                  <span
-                    className={
-                      priceRange === opt.id ? "font-semibold text-gray-900" : ""
-                    }
-                  >
-                    {opt.label}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Availability */}
-          <div className="space-y-2.5 border-t border-gray-100 pt-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Availability
-            </p>
-            <label className="flex items-center gap-2.5 text-xs text-gray-700 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={inStockOnly}
-                onChange={(e) => setInStockOnly(e.target.checked)}
-                className="rounded border-gray-300 accent-[#0B245B] cursor-pointer"
-              />
-              <span>In Stock Only</span>
-            </label>
-          </div>
+          {renderFilterSections()}
         </aside>
 
         {/* Right Product Grid */}
         <div className="flex-1 min-w-0 w-full">
           {isLoading ? (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4 lg:grid-cols-4">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div
                   key={i}
@@ -326,7 +383,7 @@ function ShopCatalogContent() {
             </div>
           ) : (
             <div className="space-y-8">
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 {filteredProducts.map((product) => (
                   <ProductCard
                     key={product.id}

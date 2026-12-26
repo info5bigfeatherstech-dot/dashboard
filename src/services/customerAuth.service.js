@@ -1,9 +1,8 @@
 import api, {
   AUTH_CONTEXT_USER,
   USE_MOCK,
-  USER_ACCESS_TOKEN_KEY,
-  clearAccessTokenSchedule,
-  notifyAccessTokenStored,
+  clearAccessToken,
+  setAccessToken,
 } from "@/services/api";
 import { mockDelay } from "@/lib/mockHelpers";
 
@@ -38,8 +37,7 @@ function writeMockCustomer(user) {
 
 function storeUserAccessToken(token) {
   if (typeof window === "undefined" || !token) return;
-  window.localStorage.setItem(USER_ACCESS_TOKEN_KEY, token);
-  notifyAccessTokenStored(AUTH_CONTEXT_USER);
+  setAccessToken(AUTH_CONTEXT_USER, token);
 }
 
 export async function loginCustomer({ identifier, password }) {
@@ -134,15 +132,20 @@ export async function updateCustomerProfile({ name, phone }) {
 }
 
 export async function logoutCustomer() {
-  if (typeof window !== "undefined") {
-    window.localStorage.removeItem(USER_ACCESS_TOKEN_KEY);
-    clearAccessTokenSchedule(AUTH_CONTEXT_USER);
-  }
-  if (USE_MOCK) {
-    await mockDelay(150);
+  try {
+    if (USE_MOCK) {
+      await mockDelay(150);
+      return { success: true };
+    }
+    await api
+      .post("/auth/logout", { portal: "ecomm" }, { skipAuthRefresh: true })
+      .catch(() => {});
     return { success: true };
+  } finally {
+    if (typeof window !== "undefined") {
+      clearAccessToken(AUTH_CONTEXT_USER);
+    }
   }
-  return api.post("/auth/logout", { portal: "ecomm" }, { skipAuthRefresh: true });
 }
 
 export async function forgotPasswordFindUser({ phone }) {

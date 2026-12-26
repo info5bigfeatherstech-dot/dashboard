@@ -146,12 +146,12 @@ export default function ProductCard({ product, primaryColor = "#0B245B", radius 
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+          <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-gray-400 truncate">
             {product.category}
           </span>
-          <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-amber-500">
+          <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-amber-500 shrink-0">
             <Star className="h-3 w-3 fill-current" />
             <span className="text-gray-600">4.8</span>
           </span>
@@ -169,8 +169,8 @@ export default function ProductCard({ product, primaryColor = "#0B245B", radius 
           </p>
         )}
 
-        <div className="mt-auto pt-3.5 flex items-center justify-between gap-2 border-t border-gray-100">
-          <span className="text-base font-bold text-gray-900">
+        <div className="mt-auto pt-3 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100">
+          <span className="text-sm sm:text-base font-bold text-gray-900">
             ₹{Number(product.price).toLocaleString("en-IN")}
           </span>
 

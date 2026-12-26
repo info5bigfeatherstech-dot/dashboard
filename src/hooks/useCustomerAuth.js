@@ -87,7 +87,7 @@ export function useCustomerLogout() {
 
   return useMutation({
     mutationFn: logoutCustomer,
-    onSuccess: () => {
+    onSettled: () => {
       clearAuth();
       queryClient.removeQueries({ queryKey: ["customer"] });
     },

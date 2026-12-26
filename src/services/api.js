@@ -11,6 +11,29 @@ export const USE_MOCK =
   process.env.NEXT_PUBLIC_USE_MOCK === "true" ||
   !process.env.NEXT_PUBLIC_API_BASE_URL;
 
+const memoryAccessTokens = {
+  [AUTH_CONTEXT_USER]: null,
+  [AUTH_CONTEXT_ADMIN]: null,
+};
+
+export function getAccessToken(authContext = AUTH_CONTEXT_USER) {
+  return memoryAccessTokens[authContext] || null;
+}
+
+export function setAccessToken(authContext = AUTH_CONTEXT_USER, token) {
+  memoryAccessTokens[authContext] = token || null;
+  if (token) {
+    notifyAccessTokenStored(authContext);
+  } else {
+    clearAccessTokenSchedule(authContext);
+  }
+}
+
+export function clearAccessToken(authContext = AUTH_CONTEXT_USER) {
+  memoryAccessTokens[authContext] = null;
+  clearAccessTokenSchedule(authContext);
+}
+
 const proactiveRefreshTimers = {
   [AUTH_CONTEXT_USER]: null,
   [AUTH_CONTEXT_ADMIN]: null,
@@ -112,7 +135,6 @@ const api = axios.create({
 });
 
 async function performRefreshRequest(authContext) {
-  const tokenStorageKey = getTokenStorageKey(authContext);
   const res = await api.post(
     "/auth/refresh",
     { portal: getPortalForAuthContext(authContext) },
@@ -122,10 +144,7 @@ async function performRefreshRequest(authContext) {
   if (!newToken) {
     throw new Error("Refresh response missing accessToken");
   }
-  if (typeof window !== "undefined") {
-    window.localStorage.setItem(tokenStorageKey, newToken);
-    notifyAccessTokenStored(authContext);
-  }
+  setAccessToken(authContext, newToken);
   return newToken;
 }
 
@@ -154,7 +173,7 @@ export function notifyAccessTokenStored(authContext) {
   if (typeof window === "undefined") return;
   clearProactiveRefreshTimer(authContext);
 
-  const token = window.localStorage.getItem(getTokenStorageKey(authContext));
+  const token = getAccessToken(authContext);
   const expMs = getAccessTokenExpiryMs(token);
   if (!expMs) return;
 
@@ -168,7 +187,7 @@ export function notifyAccessTokenStored(authContext) {
 }
 
 api.interceptors.request.use(
-  (config) => {
+  async (config) => {
     config.headers = config.headers || {};
     const authContext = getAuthContext(config);
     config.authContext = authContext;
@@ -178,12 +197,18 @@ api.interceptors.request.use(
     }
 
     if (typeof window !== "undefined") {
-      const token =
-        window.localStorage.getItem(getTokenStorageKey(authContext)) ||
-        (authContext === AUTH_CONTEXT_USER
-          ? window.localStorage.getItem("auth_token")
-          : null);
-
+      if (
+        !config.skipAuthRefresh &&
+        refreshInFlight[authContext] &&
+        !String(config.url || "").includes("/auth/refresh")
+      ) {
+        try {
+          await refreshInFlight[authContext];
+        } catch {
+          // 401 handler handles logout if refresh fails
+        }
+      }
+      const token = getAccessToken(authContext);
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
@@ -209,7 +234,6 @@ api.interceptors.response.use(
       typeof window !== "undefined"
     ) {
       const authContext = getAuthContext(originalRequest);
-      const tokenStorageKey = getTokenStorageKey(authContext);
 
       if (refreshInFlight[authContext]) {
         return new Promise((resolve, reject) => {
@@ -230,8 +254,7 @@ api.interceptors.response.use(
         originalRequest.headers.Authorization = `Bearer ${newToken}`;
         return api(originalRequest);
       } catch (refreshError) {
-        window.localStorage.removeItem(tokenStorageKey);
-        clearAccessTokenSchedule(authContext);
+        clearAccessToken(authContext);
         window.dispatchEvent(new Event(getLogoutEventName(authContext)));
         const msg =
           refreshError?.response?.data?.message ||
@@ -250,12 +273,10 @@ api.interceptors.response.use(
 );
 
 if (typeof window !== "undefined") {
-  if (window.localStorage.getItem(ADMIN_ACCESS_TOKEN_KEY)) {
-    notifyAccessTokenStored(AUTH_CONTEXT_ADMIN);
-  }
-  if (window.localStorage.getItem(USER_ACCESS_TOKEN_KEY)) {
-    notifyAccessTokenStored(AUTH_CONTEXT_USER);
-  }
+  // Remove any legacy localStorage access tokens so tokens stay strictly in memory
+  window.localStorage.removeItem(ADMIN_ACCESS_TOKEN_KEY);
+  window.localStorage.removeItem(USER_ACCESS_TOKEN_KEY);
+  window.localStorage.removeItem("auth_token");
 }
 
 export default api;

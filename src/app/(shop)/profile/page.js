@@ -22,6 +22,7 @@ import { useShopStore } from "@/store/useShopStore";
 import { useCustomerAuthStore } from "@/store/useCustomerAuthStore";
 import {
   useCustomerLogout,
+  useCustomerProfile,
   useUpdateCustomerProfile,
 } from "@/hooks/useCustomerAuth";
 import {
@@ -76,6 +77,9 @@ function ProfileDashboardContent() {
   const authHydrated = useCustomerAuthStore((s) => s._hasHydrated);
   const updateCustomerProfile = useUpdateCustomerProfile();
   const customerLogout = useCustomerLogout();
+  const { data: profileRes } = useCustomerProfile(
+    Boolean(authHydrated && isCustomerLoggedIn)
+  );
   const { data: ordersRes } = useCustomerOrders(
     Boolean(authHydrated && isCustomerLoggedIn)
   );
@@ -182,11 +186,21 @@ function ProfileDashboardContent() {
       : theme.primaryColor;
   const radius = theme?.radius ?? 8;
 
+  const activeUser = profileRes?.user || customerUser;
   const [form, setForm] = useState({
-    name: customerUser?.name || profile?.name || "",
-    email: customerUser?.email || profile?.email || "",
-    phone: customerUser?.phone || profile?.phone || "",
+    name: activeUser?.name || "",
+    email: activeUser?.email || "",
+    phone: activeUser?.phone || "",
   });
+
+  useEffect(() => {
+    if (!activeUser) return;
+    setForm({
+      name: activeUser.name || activeUser.fullName || "",
+      email: activeUser.email || "",
+      phone: activeUser.phone || "",
+    });
+  }, [activeUser]);
 
   const allProducts = Array.isArray(productsRes?.products)
     ? productsRes.products
@@ -218,7 +232,7 @@ function ProfileDashboardContent() {
     updateProfile(form);
     if (isCustomerLoggedIn) {
       updateCustomerProfile.mutate(
-        { name: form.name, phone: form.phone },
+        { name: form.name },
         {
           onSuccess: () => toast.success("Profile updated"),
           onError: (err) => toast.error(err?.message || "Update failed"),
@@ -427,14 +441,18 @@ function ProfileDashboardContent() {
                 <Input
                   type="email"
                   value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  readOnly
+                  disabled
+                  className="bg-gray-50 text-gray-500 cursor-not-allowed"
                 />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-medium">Phone</Label>
                 <Input
                   value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  readOnly
+                  disabled
+                  className="bg-gray-50 text-gray-500 cursor-not-allowed"
                 />
               </div>
             </div>
@@ -520,7 +538,29 @@ function ProfileDashboardContent() {
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="rounded-full bg-green-50 px-3 py-0.5 text-[11px] font-semibold uppercase text-green-700">
+                        <span
+                          className={cn(
+                            "rounded-full px-3 py-0.5 text-[11px] font-semibold uppercase",
+                            String(order.status || "")
+                              .toLowerCase()
+                              .includes("cancel") ||
+                              String(order.status || "")
+                                .toLowerCase()
+                                .includes("fail") ||
+                              String(order.status || "")
+                                .toLowerCase()
+                                .includes("return")
+                              ? "bg-red-50 text-red-700"
+                              : String(order.status || "")
+                                  .toLowerCase()
+                                  .includes("pend") ||
+                                String(order.status || "")
+                                  .toLowerCase()
+                                  .includes("process")
+                              ? "bg-amber-50 text-amber-700"
+                              : "bg-green-50 text-green-700"
+                          )}
+                        >
                           {order.status}
                         </span>
                         <span
@@ -561,7 +601,7 @@ function ProfileDashboardContent() {
                     </div>
 
                     <div className="border-t border-gray-100 pt-2.5 flex justify-between text-sm font-bold text-gray-900">
-                      <span>Paid via {order.paymentMethod}</span>
+                      <span>Total</span>
                       <span>₹{order.total.toLocaleString("en-IN")}</span>
                     </div>
                   </Link>

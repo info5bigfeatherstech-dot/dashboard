@@ -440,9 +440,9 @@ function ProductDetailContent({ params }) {
 
             <div className="flex flex-col sm:flex-row gap-3">
               {isInCart && !isOutOfStock ? (
-                <div className="flex-1 flex items-center gap-3">
+                <div className="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <div
-                    className="inline-flex items-center overflow-hidden text-white shadow-sm"
+                    className="inline-flex items-center justify-between sm:justify-start overflow-hidden text-white shadow-sm"
                     style={{
                       backgroundColor: accentColor,
                       borderRadius: `${radius}px`,

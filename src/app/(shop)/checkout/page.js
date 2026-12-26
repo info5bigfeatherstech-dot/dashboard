@@ -518,8 +518,8 @@ export default function CheckoutPage() {
         Checkout
       </h1>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_400px] items-start">
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-6 lg:gap-8 lg:grid-cols-[1fr_400px] items-start">
+        <div className="space-y-6 min-w-0">
           {/* Step 1: Address Selection & Pincode Book */}
           <div
             className="border border-gray-200 bg-white p-6 space-y-4 shadow-2xs"

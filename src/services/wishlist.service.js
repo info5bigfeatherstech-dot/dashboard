@@ -1,4 +1,9 @@
-import api, { USE_MOCK, USER_ACCESS_TOKEN_KEY } from "@/services/api";
+import api, {
+  AUTH_CONTEXT_USER,
+  USE_MOCK,
+  getAccessToken,
+} from "@/services/api";
+import { useCustomerAuthStore } from "@/store/useCustomerAuthStore";
 import { normalizeProduct } from "@/services/products.service";
 import { WISHLIST_ITEMS, WISHLIST_STATS } from "@/mock/wishlist";
 import { mockDelay, paginateMockData } from "@/lib/mockHelpers";
@@ -8,7 +13,10 @@ const MOCK_CUSTOMER_WISHLIST_KEY = "digiventurex_mock_wishlist";
 function isLocalWishlistOnly() {
   if (USE_MOCK) return true;
   if (typeof window === "undefined") return true;
-  return !window.localStorage.getItem(USER_ACCESS_TOKEN_KEY);
+  return (
+    !getAccessToken(AUTH_CONTEXT_USER) &&
+    !useCustomerAuthStore.getState().isAuthenticated
+  );
 }
 
 function readLocalWishlistSlugs() {

@@ -197,8 +197,11 @@ function OrderDetailsContent() {
               <span className="font-mono">{order.orderId}</span>
               <span
                 className={`rounded-full px-3 py-0.5 text-xs font-semibold uppercase ${
-                  isCancelled
+                  isCancelled || status.toLowerCase().includes("fail")
                     ? "bg-red-50 text-red-700"
+                    : status.toLowerCase().includes("pend") ||
+                      status.toLowerCase().includes("process")
+                    ? "bg-amber-50 text-amber-700"
                     : "bg-green-50 text-green-700"
                 }`}
               >
@@ -264,7 +267,7 @@ function OrderDetailsContent() {
                   }}
                 />
               </div>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
                 {SHIPPING_STEPS.map((step, idx) => {
                   const done = idx <= currentStepIdx;
                   return (

@@ -2,6 +2,13 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import {
+  AUTH_CONTEXT_USER,
+  USE_MOCK,
+  clearAccessToken,
+  enqueueTokenRefresh,
+  setAccessToken,
+} from "@/services/api";
 
 export const useCustomerAuthStore = create(
   persist(
@@ -13,12 +20,14 @@ export const useCustomerAuthStore = create(
 
       setHasHydrated: (state) => set({ _hasHydrated: state }),
 
-      setAuth: ({ user, accessToken }) =>
+      setAuth: ({ user, accessToken }) => {
+        if (accessToken) setAccessToken(AUTH_CONTEXT_USER, accessToken);
         set({
           user,
           token: accessToken || null,
           isAuthenticated: Boolean(user),
-        }),
+        });
+      },
 
       setUser: (user) =>
         set((state) => ({
@@ -26,22 +35,33 @@ export const useCustomerAuthStore = create(
           isAuthenticated: Boolean(user || state.token),
         })),
 
-      clearAuth: () =>
+      clearAuth: () => {
+        clearAccessToken(AUTH_CONTEXT_USER);
         set({
           user: null,
           token: null,
           isAuthenticated: false,
-        }),
+        });
+      },
     }),
     {
       name: "digiventurex-customer-auth",
+      // Never persist accessToken to localStorage; restore via HTTP-only refresh cookie on reload
       partialize: (state) => ({
         user: state.user,
-        token: state.token,
         isAuthenticated: state.isAuthenticated,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
+        if (
+          typeof window !== "undefined" &&
+          !USE_MOCK &&
+          state?.isAuthenticated
+        ) {
+          enqueueTokenRefresh(AUTH_CONTEXT_USER).catch(() => {
+            // 401/expired refresh cookie dispatches auth:logout:user
+          });
+        }
       },
     }
   )
