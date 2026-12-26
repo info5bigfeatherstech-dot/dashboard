@@ -94,7 +94,7 @@ export default function DataTable({
                   key={col.key}
                   style={col.width ? { width: col.width } : undefined}
                   className={cn(
-                    "h-11 px-4 text-[13px] font-medium text-muted-foreground whitespace-nowrap",
+                    "h-11 px-4 text-[0.8125rem] font-medium text-muted-foreground whitespace-nowrap",
                     col.align === "right" && "text-right",
                     col.align === "center" && "text-center"
                   )}

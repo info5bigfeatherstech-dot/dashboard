@@ -106,7 +106,7 @@ export default function Sidebar() {
     <aside
       className={cn(
         "hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-150 ease-out",
-        isCollapsed ? "lg:w-[68px]" : "lg:w-64",
+        isCollapsed ? "lg:w-[4.25rem]" : "lg:w-64",
       )}
     >
       <SidebarContent isCollapsed={isCollapsed} />

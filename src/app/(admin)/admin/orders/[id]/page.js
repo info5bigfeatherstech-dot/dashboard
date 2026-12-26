@@ -161,7 +161,7 @@ function OrderDetailContent() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
           {/* Left Column: Products, Pricing & Timeline */}
           <div className="space-y-6">
-            <div className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+            <div className="rounded-lg border border-border bg-card p-5 shadow-[0_0.0625rem_0.125rem_rgba(16,24,40,0.04)]">
               <h2 className="text-sm font-semibold text-foreground mb-4">
                 Product Details ({order.items?.length ?? order.itemsCount})
               </h2>
@@ -203,7 +203,7 @@ function OrderDetailContent() {
               </div>
             </div>
 
-            <div className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+            <div className="rounded-lg border border-border bg-card p-5 shadow-[0_0.0625rem_0.125rem_rgba(16,24,40,0.04)]">
               <h2 className="text-sm font-semibold text-foreground mb-4">
                 Order Timeline
               </h2>
@@ -232,7 +232,7 @@ function OrderDetailContent() {
             {isEditingCustomer ? (
               <form
                 onSubmit={handleSaveCustomer}
-                className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] space-y-4"
+                className="rounded-lg border border-border bg-card p-5 shadow-[0_0.0625rem_0.125rem_rgba(16,24,40,0.04)] space-y-4"
               >
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-foreground">
@@ -332,7 +332,7 @@ function OrderDetailContent() {
               </form>
             ) : (
               <>
-                <div className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+                <div className="rounded-lg border border-border bg-card p-5 shadow-[0_0.0625rem_0.125rem_rgba(16,24,40,0.04)]">
                   <div className="flex items-center justify-between mb-3">
                     <h2 className="text-sm font-semibold text-foreground">
                       Customer Details
@@ -368,7 +368,7 @@ function OrderDetailContent() {
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+                <div className="rounded-lg border border-border bg-card p-5 shadow-[0_0.0625rem_0.125rem_rgba(16,24,40,0.04)]">
                   <div className="flex items-center justify-between mb-3">
                     <h2 className="text-sm font-semibold text-foreground">
                       Shipping Address

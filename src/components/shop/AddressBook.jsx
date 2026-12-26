@@ -196,7 +196,7 @@ export default function AddressBook({
             type="button"
             onClick={handleOpenAdd}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
-            style={{ backgroundColor: primaryColor, borderRadius: `${radius}px` }}
+            style={{ backgroundColor: primaryColor, borderRadius: `${radius / 16}rem` }}
           >
             <Plus className="h-3.5 w-3.5" />
             Add Address
@@ -438,7 +438,7 @@ export default function AddressBook({
                     : "border-gray-200"
                 )}
                 style={{
-                  borderRadius: `${radius}px`,
+                  borderRadius: `${radius / 16}rem`,
                   borderColor: isSelected ? primaryColor : undefined,
                 }}
               >
@@ -449,7 +449,7 @@ export default function AddressBook({
                       {addr.addressType || "home"}
                     </span>
                     {addr.isDefault && (
-                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[0.625rem] font-semibold text-amber-700">
                         Default
                       </span>
                     )}

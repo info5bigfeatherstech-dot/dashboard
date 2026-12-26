@@ -29,7 +29,7 @@ export function SectionCard({ id, step, title, icon: Icon, children }) {
   return (
     <div
       id={id}
-      className="rounded-lg border border-border bg-card p-5 space-y-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
+      className="rounded-lg border border-border bg-card p-5 space-y-4 shadow-[0_0.0625rem_0.125rem_rgba(16,24,40,0.04)]"
     >
       <div className="flex items-center gap-2.5 pb-3 border-b border-border">
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
@@ -144,7 +144,7 @@ export function GeneralSection({ form, setField }) {
         <div className="flex items-center justify-between rounded-lg border border-border bg-page px-3 py-2.5 sm:mt-5">
           <div>
             <p className="text-xs font-medium text-foreground">Featured Product</p>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[0.6875rem] text-muted-foreground">
               Highlight on storefront homepage
             </p>
           </div>
@@ -286,7 +286,7 @@ export function PricingStockSection({ form, setField }) {
       <div className="flex items-center justify-between rounded-lg border border-border bg-page px-3 py-2.5">
         <div>
           <p className="text-xs font-medium text-foreground">Track Inventory</p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-[0.6875rem] text-muted-foreground">
             Automatically mark Out of Stock when quantity reaches 0
           </p>
         </div>
@@ -365,7 +365,7 @@ export function LogisticsSection({ form, setField }) {
       <div className="flex items-center justify-between rounded-lg border border-border bg-page px-3 py-2.5">
         <div>
           <p className="text-xs font-medium text-foreground">Fragile Item</p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-[0.6875rem] text-muted-foreground">
             Requires special handling during courier dispatch
           </p>
         </div>

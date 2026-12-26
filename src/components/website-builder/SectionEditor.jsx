@@ -201,7 +201,7 @@ export default function SectionEditor({ section, selectedSectionId }) {
                 <span className="text-xs font-medium text-foreground">
                   Upload video
                 </span>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-[0.6875rem] text-muted-foreground">
                   MP4, WebM (single video, no slider)
                 </span>
               </button>

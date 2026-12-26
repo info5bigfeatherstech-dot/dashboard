@@ -12,7 +12,7 @@ export default function TemplateCard({
   isActivating,
 }) {
   return (
-    <div className="rounded-lg border border-border bg-card overflow-hidden shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex flex-col">
+    <div className="rounded-lg border border-border bg-card overflow-hidden shadow-[0_0.0625rem_0.125rem_rgba(16,24,40,0.04)] flex flex-col">
       {/* Visual Preview Placeholder */}
       <div
         className="relative h-44 p-4 flex flex-col justify-between border-b border-border"
@@ -25,7 +25,7 @@ export default function TemplateCard({
             <span className="h-2.5 w-2.5 rounded-full bg-black/15" />
           </div>
           {isActive && (
-            <Badge className="bg-primary text-primary-foreground text-[11px] gap-1">
+            <Badge className="bg-primary text-primary-foreground text-[0.6875rem] gap-1">
               <Check className="h-3 w-3" />
               Active
             </Badge>
@@ -49,7 +49,7 @@ export default function TemplateCard({
       {/* Info + Actions */}
       <div className="p-4 flex-1 flex flex-col justify-between gap-4">
         <div>
-          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          <span className="text-[0.6875rem] font-medium uppercase tracking-wider text-muted-foreground">
             {template.category}
           </span>
           <h3 className="text-base font-semibold text-foreground mt-0.5">

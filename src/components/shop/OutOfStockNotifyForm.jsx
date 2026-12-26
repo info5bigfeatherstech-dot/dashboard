@@ -72,7 +72,7 @@ export default function OutOfStockNotifyForm({
     return (
       <div
         className="w-full border border-emerald-200 bg-emerald-50/90 p-4"
-        style={{ borderRadius: `${radius}px` }}
+        style={{ borderRadius: `${radius / 16}rem` }}
       >
         <div className="flex items-start gap-3">
           <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
@@ -94,7 +94,7 @@ export default function OutOfStockNotifyForm({
     <form
       onSubmit={handleSubmit}
       className="w-full border border-gray-200 bg-gray-50/80 p-4 sm:p-5 space-y-3.5"
-      style={{ borderRadius: `${radius}px` }}
+      style={{ borderRadius: `${radius / 16}rem` }}
       noValidate
     >
       <div className="flex items-start gap-3">
@@ -152,7 +152,7 @@ export default function OutOfStockNotifyForm({
         className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60 cursor-pointer"
         style={{
           backgroundColor: primaryColor,
-          borderRadius: `${Math.min(radius, 8)}px`,
+          borderRadius: `${Math.min(radius, 8) / 16}rem`,
         }}
       >
         {submitting ? (

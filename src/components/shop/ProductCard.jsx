@@ -94,7 +94,7 @@ export default function ProductCard({ product, primaryColor = "#0B245B", radius 
           ? "border-[#FF6B00] ring-2 ring-[#FF6B00]/20 shadow-md"
           : "border-gray-200/90"
       )}
-      style={{ borderRadius: `${radius}px` }}
+      style={{ borderRadius: `${radius / 16}rem` }}
     >
       <Link
         href={`/product/${product.id}`}
@@ -110,7 +110,7 @@ export default function ProductCard({ product, primaryColor = "#0B245B", radius 
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-gray-50 to-gray-100 text-gray-400">
             <Package className="h-9 w-9 stroke-[1.5]" />
-            <span className="text-[11px] font-medium">{product.category}</span>
+            <span className="text-[0.6875rem] font-medium">{product.category}</span>
           </div>
         )}
 
@@ -129,17 +129,17 @@ export default function ProductCard({ product, primaryColor = "#0B245B", radius 
 
         {/* Status badge */}
         {isOutOfStock ? (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-gray-900/85 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-gray-900/85 px-2.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-white">
             Sold Out
           </span>
         ) : isInCart ? (
-          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#FF6B00] px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-xs">
+          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#FF6B00] px-2.5 py-0.5 text-[0.625rem] font-semibold text-white shadow-xs">
             <Check className="h-3 w-3" />
             In Cart ({cartItem.quantity})
           </span>
         ) : (
           product.stock <= 15 && (
-            <span className="absolute left-2.5 top-2.5 rounded-full bg-amber-500/95 px-2.5 py-0.5 text-[10px] font-semibold text-white">
+            <span className="absolute left-2.5 top-2.5 rounded-full bg-amber-500/95 px-2.5 py-0.5 text-[0.625rem] font-semibold text-white">
               Low Stock
             </span>
           )
@@ -148,10 +148,10 @@ export default function ProductCard({ product, primaryColor = "#0B245B", radius 
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-gray-400 truncate">
+          <span className="text-[0.625rem] sm:text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 truncate">
             {product.category}
           </span>
-          <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-amber-500 shrink-0">
+          <span className="inline-flex items-center gap-0.5 text-[0.6875rem] font-medium text-amber-500 shrink-0">
             <Star className="h-3 w-3 fill-current" />
             <span className="text-gray-600">4.8</span>
           </span>
@@ -179,7 +179,7 @@ export default function ProductCard({ product, primaryColor = "#0B245B", radius 
               className="inline-flex items-center overflow-hidden text-white shadow-xs"
               style={{
                 backgroundColor: "#FF6B00",
-                borderRadius: `${Math.min(radius, 8)}px`,
+                borderRadius: `${Math.min(radius, 8) / 16}rem`,
               }}
               onClick={(e) => {
                 e.preventDefault();
@@ -270,7 +270,7 @@ export default function ProductCard({ product, primaryColor = "#0B245B", radius 
               )}
               style={{
                 backgroundColor: isOutOfStock ? undefined : effectivePrimary,
-                borderRadius: `${Math.min(radius, 8)}px`,
+                borderRadius: `${Math.min(radius, 8) / 16}rem`,
               }}
             >
               <ShoppingBag className="h-3.5 w-3.5" />

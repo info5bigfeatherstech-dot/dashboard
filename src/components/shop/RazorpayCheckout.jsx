@@ -139,7 +139,7 @@ export default function RazorpayCheckout({
         <DialogHeader className="bg-[#0B245B] px-6 py-5 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] uppercase tracking-wider text-white/75">
+              <p className="text-[0.6875rem] uppercase tracking-wider text-white/75">
                 Razorpay Secure Checkout (Demo)
               </p>
               <DialogTitle className="text-lg font-bold text-white mt-0.5">
@@ -212,7 +212,7 @@ export default function RazorpayCheckout({
             </button>
           </div>
 
-          <div className="flex items-center justify-center gap-1.5 text-[11px] text-gray-400">
+          <div className="flex items-center justify-center gap-1.5 text-[0.6875rem] text-gray-400">
             <ShieldCheck className="h-3.5 w-3.5 text-green-600" />
             <span>Secured by Razorpay • {userEmail || "customer@digiventurex.in"}</span>
           </div>

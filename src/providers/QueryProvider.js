@@ -30,20 +30,20 @@ export default function QueryProvider({ children }) {
           toastOptions={{
             duration: 3500,
             style: {
-              borderRadius: "12px",
+              borderRadius: "0.75rem",
               background: "#0B245B",
               color: "#FFFFFF",
-              fontSize: "13px",
+              fontSize: "0.8125rem",
               fontWeight: 500,
-              padding: "10px 16px",
+              padding: "0.625rem 1rem",
               boxShadow:
-                "0 10px 25px -5px rgba(11, 36, 91, 0.25), 0 4px 10px -2px rgba(0, 0, 0, 0.1)",
+                "0 0.625rem 1.5625rem -0.3125rem rgba(11, 36, 91, 0.25), 0 0.25rem 0.625rem -0.125rem rgba(0, 0, 0, 0.1)",
             },
             success: {
               style: {
                 background: "#FFFFFF",
                 color: "#0F172A",
-                border: "1px solid #E2E8F0",
+                border: "0.0625rem solid #E2E8F0",
               },
               iconTheme: {
                 primary: "#16A34A",
@@ -54,7 +54,7 @@ export default function QueryProvider({ children }) {
               style: {
                 background: "#FFFFFF",
                 color: "#991B1B",
-                border: "1px solid #FECACA",
+                border: "0.0625rem solid #FECACA",
               },
               iconTheme: {
                 primary: "#DC2626",

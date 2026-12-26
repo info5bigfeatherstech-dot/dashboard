@@ -176,7 +176,7 @@ export default function SectionList({ sections = [] }) {
           <Store className="h-4 w-4 text-primary shrink-0" />
           <span className="truncate font-medium">Header &amp; Logo</span>
         </div>
-        <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+        <span className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
           Brand
         </span>
       </button>

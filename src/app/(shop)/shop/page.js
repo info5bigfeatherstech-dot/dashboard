@@ -330,7 +330,7 @@ function ShopCatalogContent() {
         {/* Desktop Filter Sidebar */}
         <aside
           className="hidden lg:block w-60 shrink-0 border border-gray-200 bg-white p-5 space-y-6 shadow-2xs lg:sticky lg:top-24"
-          style={{ borderRadius: `${radius}px` }}
+          style={{ borderRadius: `${radius / 16}rem` }}
         >
           <div className="flex items-center justify-between border-b border-gray-100 pb-3">
             <span className="text-sm font-bold text-gray-900 flex items-center gap-2">
@@ -354,7 +354,7 @@ function ShopCatalogContent() {
         {/* Right Product Grid */}
         <div className="flex-1 min-w-0 w-full">
           {isLoading ? (
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-1 min-[22.5em]:grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div
                   key={i}
@@ -383,7 +383,7 @@ function ShopCatalogContent() {
             </div>
           ) : (
             <div className="space-y-8">
-              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              <div className="grid grid-cols-1 min-[22.5em]:grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 {filteredProducts.map((product) => (
                   <ProductCard
                     key={product.id}
@@ -403,7 +403,7 @@ function ShopCatalogContent() {
                     className="inline-flex items-center gap-2 px-7 py-3 text-sm font-semibold text-white shadow-xs hover:opacity-90 disabled:opacity-60 cursor-pointer transition-opacity"
                     style={{
                       backgroundColor: primaryColor,
-                      borderRadius: `${radius}px`,
+                      borderRadius: `${radius / 16}rem`,
                     }}
                   >
                     {isFetchingNextPage ? (

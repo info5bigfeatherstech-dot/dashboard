@@ -433,7 +433,7 @@ export default function CheckoutPage() {
 
         <div
           className="border border-gray-200 bg-white p-6 text-left text-sm space-y-3 shadow-xs"
-          style={{ borderRadius: `${radius}px` }}
+          style={{ borderRadius: `${radius / 16}rem` }}
         >
           <div className="flex justify-between">
             <span className="text-gray-500">Order ID</span>
@@ -468,14 +468,14 @@ export default function CheckoutPage() {
           <Link
             href="/profile"
             className="px-6 py-3 text-sm font-semibold text-white hover:opacity-90"
-            style={{ backgroundColor: primaryColor, borderRadius: `${radius}px` }}
+            style={{ backgroundColor: primaryColor, borderRadius: `${radius / 16}rem` }}
           >
             Track Order in Profile
           </Link>
           <Link
             href="/shop"
             className="border border-gray-200 bg-white px-6 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-            style={{ borderRadius: `${radius}px` }}
+            style={{ borderRadius: `${radius / 16}rem` }}
           >
             Continue Shopping
           </Link>
@@ -494,7 +494,7 @@ export default function CheckoutPage() {
         <Link
           href="/shop"
           className="inline-block px-6 py-3 text-sm font-semibold text-white"
-          style={{ backgroundColor: primaryColor, borderRadius: `${radius}px` }}
+          style={{ backgroundColor: primaryColor, borderRadius: `${radius / 16}rem` }}
         >
           Browse Products
         </Link>
@@ -518,12 +518,12 @@ export default function CheckoutPage() {
         Checkout
       </h1>
 
-      <div className="grid grid-cols-1 gap-6 lg:gap-8 lg:grid-cols-[1fr_400px] items-start">
+      <div className="grid grid-cols-1 gap-6 lg:gap-8 lg:grid-cols-[1fr_25rem] items-start">
         <div className="space-y-6 min-w-0">
           {/* Step 1: Address Selection & Pincode Book */}
           <div
             className="border border-gray-200 bg-white p-6 space-y-4 shadow-2xs"
-            style={{ borderRadius: `${radius}px` }}
+            style={{ borderRadius: `${radius / 16}rem` }}
           >
             <div className="flex items-center gap-2.5 border-b border-gray-100 pb-3.5">
               <span
@@ -549,7 +549,7 @@ export default function CheckoutPage() {
           {/* Step 2: Payment Method */}
           <div
             className="border border-gray-200 bg-white p-6 space-y-5 shadow-2xs"
-            style={{ borderRadius: `${radius}px` }}
+            style={{ borderRadius: `${radius / 16}rem` }}
           >
             <div className="flex items-center gap-2.5 border-b border-gray-100 pb-3.5">
               <span
@@ -579,7 +579,7 @@ export default function CheckoutPage() {
                         : "border-gray-200 hover:bg-gray-50"
                     )}
                     style={{
-                      borderRadius: `${radius}px`,
+                      borderRadius: `${radius / 16}rem`,
                       borderColor: active ? primaryColor : undefined,
                     }}
                   >
@@ -590,7 +590,7 @@ export default function CheckoutPage() {
                     <span className="text-xs font-bold text-gray-900">
                       {pm.label}
                     </span>
-                    <span className="text-[11px] text-gray-500">{pm.desc}</span>
+                    <span className="text-[0.6875rem] text-gray-500">{pm.desc}</span>
                   </button>
                 );
               })}
@@ -601,7 +601,7 @@ export default function CheckoutPage() {
         {/* Sticky Order Summary */}
         <div
           className="lg:sticky lg:top-24 border border-gray-200 bg-white p-6 space-y-5 shadow-xs"
-          style={{ borderRadius: `${radius}px` }}
+          style={{ borderRadius: `${radius / 16}rem` }}
         >
           <h2 className="text-lg font-bold text-gray-900">Order Summary</h2>
 
@@ -624,7 +624,7 @@ export default function CheckoutPage() {
                   <p className="text-xs font-semibold text-gray-900 truncate">
                     {item.name}
                   </p>
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-[0.6875rem] text-gray-500">
                     Qty: {item.quantity}
                   </p>
                 </div>
@@ -679,7 +679,7 @@ export default function CheckoutPage() {
                       key={code}
                       type="button"
                       onClick={() => applyCouponCode(code)}
-                      className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#FF6B00]/50 bg-orange-50/50 px-2.5 py-0.5 text-[11px] font-semibold text-[#FF6B00] hover:bg-orange-100/70 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#FF6B00]/50 bg-orange-50/50 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-[#FF6B00] hover:bg-orange-100/70 cursor-pointer"
                     >
                       <Tag className="h-2.5 w-2.5" />
                       {code}
@@ -727,7 +727,7 @@ export default function CheckoutPage() {
             style={{
               backgroundColor:
                 paymentMethod === "online" ? accentColor : primaryColor,
-              borderRadius: `${radius}px`,
+              borderRadius: `${radius / 16}rem`,
             }}
           >
             {placeOrderMutation.isPending
@@ -737,7 +737,7 @@ export default function CheckoutPage() {
               : `Place COD Order • ₹${total.toLocaleString("en-IN")}`}
           </button>
 
-          <div className="flex items-center justify-center gap-2 text-[11px] text-gray-400">
+          <div className="flex items-center justify-center gap-2 text-[0.6875rem] text-gray-400">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Safe &amp; encrypted payments</span>
           </div>

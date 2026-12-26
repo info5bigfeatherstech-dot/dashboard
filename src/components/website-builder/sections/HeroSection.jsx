@@ -239,7 +239,7 @@ export default function HeroSection({ props, theme, isLive = false }) {
           </div>
           <div>
             <p className="text-xs font-semibold text-gray-900">Free Express Shipping</p>
-            <p className="text-[11px] text-gray-500">On all orders above ₹999</p>
+            <p className="text-[0.6875rem] text-gray-500">On all orders above ₹999</p>
           </div>
         </div>
 
@@ -252,7 +252,7 @@ export default function HeroSection({ props, theme, isLive = false }) {
           </div>
           <div>
             <p className="text-xs font-semibold text-gray-900">14-Day Easy Returns</p>
-            <p className="text-[11px] text-gray-500">Hassle-free doorstep pickup</p>
+            <p className="text-[0.6875rem] text-gray-500">Hassle-free doorstep pickup</p>
           </div>
         </div>
 
@@ -265,7 +265,7 @@ export default function HeroSection({ props, theme, isLive = false }) {
           </div>
           <div>
             <p className="text-xs font-semibold text-gray-900">100% Secure Checkout</p>
-            <p className="text-[11px] text-gray-500">UPI, Cards &amp; Cash on Delivery</p>
+            <p className="text-[0.6875rem] text-gray-500">UPI, Cards &amp; Cash on Delivery</p>
           </div>
         </div>
       </div>

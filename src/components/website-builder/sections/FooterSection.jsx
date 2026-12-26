@@ -94,7 +94,7 @@ export default function FooterSection({ props, theme = {}, isLive = false }) {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl mt-10 pt-6 border-t border-[#EAE2D6] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-gray-500">
+      <div className="mx-auto max-w-7xl mt-10 pt-6 border-t border-[#EAE2D6] flex flex-col sm:flex-row items-center justify-between gap-2 text-[0.6875rem] text-gray-500">
         <p>{props.copyright}</p>
         <p>Powered by Digital Showroom</p>
       </div>

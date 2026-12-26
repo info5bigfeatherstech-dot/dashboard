@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function StatCard({ label, value, tooltip, icon: Icon, isLoading }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+    <div className="rounded-lg border border-border bg-card p-5 shadow-[0_0.0625rem_0.125rem_rgba(16,24,40,0.04)]">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="text-sm font-medium text-muted-foreground truncate">

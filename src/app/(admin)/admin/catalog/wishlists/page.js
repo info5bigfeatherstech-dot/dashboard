@@ -207,7 +207,7 @@ export default function WishlistsPage() {
         />
       </StatCardGrid>
 
-      <div className="rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(16,24,40,0.04)] overflow-hidden">
+      <div className="rounded-lg border border-border bg-card shadow-[0_0.0625rem_0.125rem_rgba(16,24,40,0.04)] overflow-hidden">
         <TableToolbar
           search={table.search}
           onSearchChange={table.setSearch}

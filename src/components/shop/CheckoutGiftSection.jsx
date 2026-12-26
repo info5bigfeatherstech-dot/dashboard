@@ -60,7 +60,7 @@ export default function CheckoutGiftSection({
           )}
           style={{
             borderColor: !isGift ? primaryColor : undefined,
-            borderRadius: `${radius}px`,
+            borderRadius: `${radius / 16}rem`,
           }}
         >
           <User className="h-4 w-4 shrink-0 text-gray-700" />
@@ -68,7 +68,7 @@ export default function CheckoutGiftSection({
             <p className="text-xs font-semibold text-gray-900">
               Ordering for Myself
             </p>
-            <p className="text-[11px] text-gray-500">Standard delivery</p>
+            <p className="text-[0.6875rem] text-gray-500">Standard delivery</p>
           </div>
         </button>
 
@@ -83,7 +83,7 @@ export default function CheckoutGiftSection({
           )}
           style={{
             borderColor: isGift ? "#FF6B00" : undefined,
-            borderRadius: `${radius}px`,
+            borderRadius: `${radius / 16}rem`,
           }}
         >
           <Gift className="h-4 w-4 shrink-0 text-[#FF6B00]" />
@@ -91,7 +91,7 @@ export default function CheckoutGiftSection({
             <p className="text-xs font-semibold text-gray-900">
               Send as a Gift
             </p>
-            <p className="text-[11px] text-gray-500">
+            <p className="text-[0.6875rem] text-gray-500">
               Add recipient & personal note
             </p>
           </div>
@@ -101,7 +101,7 @@ export default function CheckoutGiftSection({
       {isGift && (
         <div
           className="grid grid-cols-1 sm:grid-cols-2 gap-3 border border-gray-200 bg-gray-50/60 p-4"
-          style={{ borderRadius: `${radius}px` }}
+          style={{ borderRadius: `${radius / 16}rem` }}
         >
           <div className="space-y-1">
             <Label className="text-xs">Recipient Name</Label>

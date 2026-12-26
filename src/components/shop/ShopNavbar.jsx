@@ -75,7 +75,7 @@ export default function ShopNavbar() {
     <div className="sticky top-0 z-40">
       {/* Top Announcement Bar */}
       <div
-        className="px-4 py-1.5 text-center text-[11px] font-medium tracking-wide text-white"
+        className="px-4 py-1.5 text-center text-[0.6875rem] font-medium tracking-wide text-white"
         style={{
           background: `linear-gradient(90deg, ${primaryColor} 0%, #0F3478 50%, ${primaryColor} 100%)`,
         }}
@@ -108,7 +108,7 @@ export default function ShopNavbar() {
                 <Search className="h-3.5 w-3.5 shrink-0 text-gray-400" />
                 <span className="truncate">Search products, brands...</span>
               </span>
-              <kbd className="hidden lg:inline-flex items-center rounded border border-gray-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-gray-400">
+              <kbd className="hidden lg:inline-flex items-center rounded border border-gray-200 bg-white px-1.5 py-0.5 text-[0.625rem] font-medium text-gray-400">
                 Ctrl K
               </kbd>
             </button>
@@ -159,7 +159,7 @@ export default function ShopNavbar() {
                 aria-label="Search catalog"
                 title="Search (Ctrl+K)"
               >
-                <Search className="h-[18px] w-[18px]" />
+                <Search className="h-[1.125rem] w-[1.125rem]" />
               </button>
 
             <Link
@@ -167,10 +167,10 @@ export default function ShopNavbar() {
               className="relative flex h-9 w-9 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
               aria-label="Wishlist"
             >
-              <Heart className="h-[18px] w-[18px]" />
+              <Heart className="h-[1.125rem] w-[1.125rem]" />
               {wishlistCount > 0 && (
                 <span
-                  className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white"
+                  className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[0.625rem] font-bold text-white"
                   style={{ backgroundColor: primaryColor }}
                 >
                   {wishlistCount}
@@ -184,10 +184,10 @@ export default function ShopNavbar() {
               className="relative flex h-9 w-9 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors cursor-pointer"
               aria-label="Open Shopping Cart"
             >
-              <ShoppingBag className="h-[18px] w-[18px]" />
+              <ShoppingBag className="h-[1.125rem] w-[1.125rem]" />
               {cartCount > 0 && (
                 <span
-                  className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white"
+                  className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[0.625rem] font-bold text-white"
                   style={{ backgroundColor: primaryColor }}
                 >
                   {cartCount}
@@ -202,7 +202,7 @@ export default function ShopNavbar() {
                 aria-label="Profile"
                 title="My Account"
               >
-                <User className="h-[18px] w-[18px]" />
+                <User className="h-[1.125rem] w-[1.125rem]" />
               </Link>
             ) : (
               <Link

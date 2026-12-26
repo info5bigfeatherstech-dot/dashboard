@@ -99,7 +99,7 @@ export default function ContactPage() {
           className="p-6 sm:p-7 text-white space-y-6 shadow-sm"
           style={{
             backgroundColor: primaryColor,
-            borderRadius: `${Math.max(radius, 12)}px`,
+            borderRadius: `${Math.max(radius, 12) / 16}rem`,
           }}
         >
           <div>
@@ -115,7 +115,7 @@ export default function ContactPage() {
                 <Mail className="h-4 w-4 text-[#FF8A33]" />
               </div>
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-white/65">
+                <p className="text-[0.6875rem] uppercase tracking-wider text-white/65">
                   Email
                 </p>
                 <p className="font-medium">support@digiventurex.in</p>
@@ -127,7 +127,7 @@ export default function ContactPage() {
                 <Phone className="h-4 w-4 text-[#FF8A33]" />
               </div>
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-white/65">
+                <p className="text-[0.6875rem] uppercase tracking-wider text-white/65">
                   Phone
                 </p>
                 <p className="font-medium">+91 80 4000 1234</p>
@@ -139,7 +139,7 @@ export default function ContactPage() {
                 <MapPin className="h-4 w-4 text-[#FF8A33]" />
               </div>
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-white/65">
+                <p className="text-[0.6875rem] uppercase tracking-wider text-white/65">
                   Headquarters
                 </p>
                 <p className="font-medium">
@@ -153,7 +153,7 @@ export default function ContactPage() {
                 <Clock className="h-4 w-4 text-[#FF8A33]" />
               </div>
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-white/65">
+                <p className="text-[0.6875rem] uppercase tracking-wider text-white/65">
                   Response Time
                 </p>
                 <p className="font-medium">Under 24 Hours</p>
@@ -165,7 +165,7 @@ export default function ContactPage() {
         {/* Contact Form */}
         <div
           className="border border-gray-200 bg-white p-6 sm:p-8 shadow-2xs"
-          style={{ borderRadius: `${Math.max(radius, 12)}px` }}
+          style={{ borderRadius: `${Math.max(radius, 12) / 16}rem` }}
         >
           {submittedTicket ? (
             <div className="py-12 text-center space-y-4">
@@ -186,7 +186,7 @@ export default function ContactPage() {
                 className="px-5 py-2.5 text-xs font-semibold text-white cursor-pointer"
                 style={{
                   backgroundColor: primaryColor,
-                  borderRadius: `${radius}px`,
+                  borderRadius: `${radius / 16}rem`,
                 }}
               >
                 Send Another Message
@@ -275,7 +275,7 @@ export default function ContactPage() {
                   className="inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-semibold text-white shadow-xs hover:opacity-95 disabled:opacity-50 cursor-pointer"
                   style={{
                     backgroundColor: accentColor,
-                    borderRadius: `${radius}px`,
+                    borderRadius: `${radius / 16}rem`,
                   }}
                 >
                   <Send className="h-4 w-4" />

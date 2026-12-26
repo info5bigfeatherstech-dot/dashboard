@@ -36,7 +36,7 @@ export default function EcommercePage() {
         ))}
       </StatCardGrid>
 
-      <div className="rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(16,24,40,0.04)] overflow-hidden">
+      <div className="rounded-lg border border-border bg-card shadow-[0_0.0625rem_0.125rem_rgba(16,24,40,0.04)] overflow-hidden">
         <div className="border-b border-border px-4 py-3.5">
           <h2 className="text-sm font-semibold text-foreground">Connected Channels</h2>
         </div>

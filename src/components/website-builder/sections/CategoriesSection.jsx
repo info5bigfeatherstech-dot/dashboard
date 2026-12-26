@@ -66,7 +66,7 @@ export default function CategoriesSection({ props, theme, isLive = false }) {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-gray-900">{cat}</p>
-                  <span className="mt-0.5 inline-flex items-center gap-0.5 text-[11px] font-medium text-gray-500 group-hover:text-gray-800">
+                  <span className="mt-0.5 inline-flex items-center gap-0.5 text-[0.6875rem] font-medium text-gray-500 group-hover:text-gray-800">
                     Explore
                     <ArrowUpRight className="h-3 w-3" />
                   </span>

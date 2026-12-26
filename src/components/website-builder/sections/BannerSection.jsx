@@ -28,7 +28,7 @@ export default function BannerSection({ props, theme, isLive = false }) {
 
         <div className="relative z-10 max-w-2xl mx-auto space-y-4">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-wider ${
               isAccent
                 ? "bg-white/20 text-white"
                 : "bg-gray-200/80 text-gray-800"

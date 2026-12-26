@@ -45,7 +45,7 @@ export default function FilterPopover({
         <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
         <span>Filter</span>
         {activeCount > 0 && (
-          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
+          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[0.6875rem] font-semibold text-primary-foreground">
             {activeCount}
           </span>
         )}

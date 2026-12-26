@@ -108,7 +108,7 @@ function OrderDetailsContent() {
         <Link
           href="/profile?tab=orders"
           className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white"
-          style={{ backgroundColor: primaryColor, borderRadius: `${radius}px` }}
+          style={{ backgroundColor: primaryColor, borderRadius: `${radius / 16}rem` }}
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Order History
@@ -215,7 +215,7 @@ function OrderDetailsContent() {
 
           <div
             className="flex items-center gap-2.5 border border-gray-200 bg-white px-4 py-2.5 shadow-2xs"
-            style={{ borderRadius: `${radius}px` }}
+            style={{ borderRadius: `${radius / 16}rem` }}
           >
             <Calendar className="h-4 w-4 text-[#FF6B00]" />
             <div className="text-xs">
@@ -234,7 +234,7 @@ function OrderDetailsContent() {
         {/* Shipping Progress Bar */}
         <div
           className="border border-gray-200 bg-white p-6 space-y-5 shadow-2xs"
-          style={{ borderRadius: `${radius}px` }}
+          style={{ borderRadius: `${radius / 16}rem` }}
         >
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
@@ -273,7 +273,7 @@ function OrderDetailsContent() {
                   return (
                     <div key={step.key} className="space-y-1 text-center">
                       <div
-                        className={`mx-auto flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${
+                        className={`mx-auto flex h-6 w-6 items-center justify-center rounded-full text-[0.6875rem] font-bold ${
                           done
                             ? "bg-[#0B245B] text-white"
                             : "bg-gray-100 text-gray-400"
@@ -282,7 +282,7 @@ function OrderDetailsContent() {
                         {done ? <CheckCircle2 className="h-3.5 w-3.5" /> : idx + 1}
                       </div>
                       <p
-                        className={`text-[11px] font-medium ${
+                        className={`text-[0.6875rem] font-medium ${
                           done ? "text-gray-900" : "text-gray-400"
                         }`}
                       >
@@ -300,7 +300,7 @@ function OrderDetailsContent() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div
             className="lg:col-span-2 border border-gray-200 bg-white p-6 space-y-4 shadow-2xs"
-            style={{ borderRadius: `${radius}px` }}
+            style={{ borderRadius: `${radius / 16}rem` }}
           >
             <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-3">
               <PackageCheck className="h-4 w-4" style={{ color: primaryColor }} />
@@ -393,7 +393,7 @@ function OrderDetailsContent() {
             {/* Total Price Breakdown */}
             <div
               className="border border-gray-200 bg-white p-6 space-y-3 shadow-2xs"
-              style={{ borderRadius: `${radius}px` }}
+              style={{ borderRadius: `${radius / 16}rem` }}
             >
               <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-3">
                 <CreditCard className="h-4 w-4" style={{ color: primaryColor }} />
@@ -428,7 +428,7 @@ function OrderDetailsContent() {
                   <span>Total Price</span>
                   <span>₹{total.toLocaleString("en-IN")}</span>
                 </div>
-                <p className="text-[11px] text-gray-500 pt-1">
+                <p className="text-[0.6875rem] text-gray-500 pt-1">
                   Payment Method:{" "}
                   <span className="font-medium text-gray-800 uppercase">
                     {paymentMethod}
@@ -441,7 +441,7 @@ function OrderDetailsContent() {
             {/* Shipping Address */}
             <div
               className="border border-gray-200 bg-white p-6 space-y-2 shadow-2xs"
-              style={{ borderRadius: `${radius}px` }}
+              style={{ borderRadius: `${radius / 16}rem` }}
             >
               <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2.5">
                 <MapPin className="h-4 w-4" style={{ color: primaryColor }} />

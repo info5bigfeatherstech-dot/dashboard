@@ -120,7 +120,7 @@ export default function CollectionsPage() {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-6 border-b border-border text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-6 border-b border-border text-[0.6875rem] font-medium uppercase tracking-wider text-muted-foreground">
             <span className="pb-2.5">HOME</span>
             <span className="pb-2.5 text-primary border-b-2 border-primary font-semibold">
               SHOP

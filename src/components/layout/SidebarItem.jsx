@@ -49,7 +49,7 @@ export default function SidebarItem({ item, isCollapsed, onNavigate }) {
               />
             }
           >
-            <Icon className="h-[18px] w-[18px] shrink-0" />
+            <Icon className="h-[1.125rem] w-[1.125rem] shrink-0" />
           </TooltipTrigger>
           <TooltipContent side="right" className="text-xs">
             {item.label}
@@ -71,7 +71,7 @@ export default function SidebarItem({ item, isCollapsed, onNavigate }) {
           )}
         >
           <span className="flex items-center gap-3">
-            <Icon className="h-[18px] w-[18px] shrink-0" />
+            <Icon className="h-[1.125rem] w-[1.125rem] shrink-0" />
             <span>{item.label}</span>
           </span>
           {isOpen ? (
@@ -101,7 +101,7 @@ export default function SidebarItem({ item, isCollapsed, onNavigate }) {
                 >
                   <span>{child.label}</span>
                   {child.badge && (
-                    <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold leading-none text-primary-foreground">
+                    <span className="rounded-full bg-primary px-2 py-0.5 text-[0.625rem] font-semibold leading-none text-primary-foreground">
                       {child.badge}
                     </span>
                   )}
@@ -132,7 +132,7 @@ export default function SidebarItem({ item, isCollapsed, onNavigate }) {
             />
           }
         >
-          <Icon className="h-[18px] w-[18px] shrink-0" />
+          <Icon className="h-[1.125rem] w-[1.125rem] shrink-0" />
         </TooltipTrigger>
         <TooltipContent side="right" className="text-xs">
           {item.label}
@@ -152,7 +152,7 @@ export default function SidebarItem({ item, isCollapsed, onNavigate }) {
           : "text-sidebar-foreground hover:bg-muted"
       )}
     >
-      <Icon className="h-[18px] w-[18px] shrink-0" />
+      <Icon className="h-[1.125rem] w-[1.125rem] shrink-0" />
       <span>{item.label}</span>
     </Link>
   );

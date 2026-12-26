@@ -224,7 +224,7 @@ function ProductDetailContent({ params }) {
         <div className="space-y-3">
           <div
             className="group relative aspect-square overflow-hidden border border-gray-200 bg-gray-50 flex items-center justify-center shadow-xs"
-            style={{ borderRadius: `${Math.max(radius, 12)}px` }}
+            style={{ borderRadius: `${Math.max(radius, 12) / 16}rem` }}
           >
             {currentImage ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -365,7 +365,7 @@ function ProductDetailContent({ params }) {
           {coupons.length > 0 && (
             <div
               className="border border-dashed border-orange-300 bg-orange-50/60 p-3.5 space-y-2"
-              style={{ borderRadius: `${radius}px` }}
+              style={{ borderRadius: `${radius / 16}rem` }}
             >
               {coupons.map((c) => (
                 <div
@@ -384,7 +384,7 @@ function ProductDetailContent({ params }) {
                       navigator.clipboard?.writeText(c.code);
                       toast.success(`Copied ${c.code}`);
                     }}
-                    className="inline-flex items-center gap-1 rounded border border-orange-200 bg-white px-2 py-1 text-[11px] font-semibold text-[#FF6B00] hover:bg-orange-50 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded border border-orange-200 bg-white px-2 py-1 text-[0.6875rem] font-semibold text-[#FF6B00] hover:bg-orange-50 cursor-pointer"
                   >
                     <Copy className="h-3 w-3" />
                     Copy
@@ -445,7 +445,7 @@ function ProductDetailContent({ params }) {
                     className="inline-flex items-center justify-between sm:justify-start overflow-hidden text-white shadow-sm"
                     style={{
                       backgroundColor: accentColor,
-                      borderRadius: `${radius}px`,
+                      borderRadius: `${radius / 16}rem`,
                     }}
                   >
                     <button
@@ -503,7 +503,7 @@ function ProductDetailContent({ params }) {
                     className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer shadow-sm"
                     style={{
                       backgroundColor: primaryColor,
-                      borderRadius: `${radius}px`,
+                      borderRadius: `${radius / 16}rem`,
                     }}
                   >
                     <ShoppingBag className="h-4 w-4" />
@@ -523,7 +523,7 @@ function ProductDetailContent({ params }) {
                   )}
                   style={{
                     backgroundColor: isOutOfStock ? undefined : primaryColor,
-                    borderRadius: `${radius}px`,
+                    borderRadius: `${radius / 16}rem`,
                   }}
                 >
                   <ShoppingBag className="h-4 w-4" />
@@ -549,7 +549,7 @@ function ProductDetailContent({ params }) {
                     ? "border-red-200 bg-red-50 text-red-600"
                     : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
                 )}
-                style={{ borderRadius: `${radius}px` }}
+                style={{ borderRadius: `${radius / 16}rem` }}
                 aria-label="Toggle wishlist"
               >
                 <Heart
@@ -593,7 +593,7 @@ function ProductDetailContent({ params }) {
           {/* Delivery & Guarantees */}
           <div
             className="grid gap-3 sm:grid-cols-3 border border-gray-200 bg-gray-50/70 p-4 text-xs"
-            style={{ borderRadius: `${radius}px` }}
+            style={{ borderRadius: `${radius / 16}rem` }}
           >
             <div className="flex items-center gap-2.5">
               <Truck className="h-4 w-4 text-gray-600 shrink-0" />
@@ -627,7 +627,7 @@ function ProductDetailContent({ params }) {
               <div
                 key={rev.id}
                 className="border border-gray-200 bg-white p-5 space-y-2.5"
-                style={{ borderRadius: `${radius}px` }}
+                style={{ borderRadius: `${radius / 16}rem` }}
               >
                 <div className="flex items-center gap-1 text-amber-400">
                   {Array.from({ length: rev.rating || 5 }).map((_, i) => (

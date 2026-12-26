@@ -120,7 +120,7 @@ export default function SearchModal({ open, onOpenChange }) {
             <div className="space-y-4">
               {recent.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                  <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
                     Recent Searches
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -140,7 +140,7 @@ export default function SearchModal({ open, onOpenChange }) {
               )}
 
               <div className="space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
                   Popular Categories
                 </p>
                 <div className="flex flex-wrap gap-2">

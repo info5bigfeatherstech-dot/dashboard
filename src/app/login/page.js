@@ -262,7 +262,7 @@ function CustomerLoginContent() {
 
         <div
           className="border border-gray-200 bg-white p-6 sm:p-8 shadow-sm space-y-6"
-          style={{ borderRadius: `${Math.max(radius, 12)}px` }}
+          style={{ borderRadius: `${Math.max(radius, 12) / 16}rem` }}
         >
           <div className="flex flex-col items-center text-center space-y-2">
             <BrandLogo logoUrl={theme?.logoUrl} brandName={theme?.brandName} />
@@ -358,7 +358,7 @@ function CustomerLoginContent() {
                 className="flex w-full items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-white shadow-xs hover:opacity-95 disabled:opacity-60 cursor-pointer"
                 style={{
                   backgroundColor: primaryColor,
-                  borderRadius: `${radius}px`,
+                  borderRadius: `${radius / 16}rem`,
                 }}
               >
                 {forgotStep === 1
@@ -417,7 +417,7 @@ function CustomerLoginContent() {
                 />
                 <div className="relative w-full flex items-center justify-center">
                   <div className="border-t border-gray-200 w-full" />
-                  <span className="bg-white px-3 text-[11px] uppercase tracking-wider text-gray-400 shrink-0">
+                  <span className="bg-white px-3 text-[0.6875rem] uppercase tracking-wider text-gray-400 shrink-0">
                     or continue with credentials
                   </span>
                   <div className="border-t border-gray-200 w-full" />
@@ -556,7 +556,7 @@ function CustomerLoginContent() {
               className="flex w-full items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-white shadow-xs hover:opacity-95 disabled:opacity-60 cursor-pointer"
               style={{
                 backgroundColor: mode === "login" ? primaryColor : accentColor,
-                borderRadius: `${radius}px`,
+                borderRadius: `${radius / 16}rem`,
               }}
             >
               {mode === "login" ? (

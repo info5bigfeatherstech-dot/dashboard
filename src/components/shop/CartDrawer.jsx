@@ -79,7 +79,7 @@ export default function CartDrawer() {
                 className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold text-white hover:opacity-90"
                 style={{
                   backgroundColor: primaryColor,
-                  borderRadius: `${radius}px`,
+                  borderRadius: `${radius / 16}rem`,
                 }}
               >
                 Browse Products
@@ -92,7 +92,7 @@ export default function CartDrawer() {
                 <div
                   key={item.id}
                   className="flex gap-3 border border-gray-200 bg-white p-3"
-                  style={{ borderRadius: `${radius}px` }}
+                  style={{ borderRadius: `${radius / 16}rem` }}
                 >
                   <Link
                     href={`/product/${item.productSlug || item.id}`}
@@ -121,7 +121,7 @@ export default function CartDrawer() {
                         >
                           {item.name}
                         </Link>
-                        <p className="text-[11px] text-gray-500">
+                        <p className="text-[0.6875rem] text-gray-500">
                           ₹{Number(item.price).toLocaleString("en-IN")}
                         </p>
                       </div>
@@ -220,7 +220,7 @@ export default function CartDrawer() {
                 className="flex w-full items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-white shadow-xs hover:opacity-90 transition-opacity"
                 style={{
                   backgroundColor: primaryColor,
-                  borderRadius: `${radius}px`,
+                  borderRadius: `${radius / 16}rem`,
                 }}
               >
                 {isCustomerLoggedIn ? "Proceed to Checkout" : "Sign In to Checkout"}

@@ -100,7 +100,7 @@ export default function WishlistPage() {
         <Link
           href="/shop"
           className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white hover:opacity-90"
-          style={{ backgroundColor: primaryColor, borderRadius: `${radius}px` }}
+          style={{ backgroundColor: primaryColor, borderRadius: `${radius / 16}rem` }}
         >
           Explore Products
           <ArrowRight className="h-4 w-4" />
@@ -139,7 +139,7 @@ export default function WishlistPage() {
             <div
               key={product.id}
               className="group flex flex-col border border-gray-200 bg-white overflow-hidden transition-shadow hover:shadow-md"
-              style={{ borderRadius: `${radius}px` }}
+              style={{ borderRadius: `${radius / 16}rem` }}
             >
               <Link
                 href={`/product/${productSlug}`}
@@ -158,7 +158,7 @@ export default function WishlistPage() {
               </Link>
 
               <div className="flex flex-1 flex-col p-4 space-y-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
                   {product.category}
                 </span>
                 <Link
@@ -179,7 +179,7 @@ export default function WishlistPage() {
                     className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-white disabled:bg-gray-300 cursor-pointer hover:opacity-90"
                     style={{
                       backgroundColor: isOutOfStock ? undefined : primaryColor,
-                      borderRadius: `${Math.min(radius, 8)}px`,
+                      borderRadius: `${Math.min(radius, 8) / 16}rem`,
                     }}
                   >
                     <ShoppingBag className="h-3.5 w-3.5" />
@@ -195,7 +195,7 @@ export default function WishlistPage() {
                       toast.success("Removed from wishlist");
                     }}
                     className="flex h-9 w-9 items-center justify-center border border-gray-200 text-gray-500 hover:text-red-500 hover:bg-red-50 cursor-pointer"
-                    style={{ borderRadius: `${Math.min(radius, 8)}px` }}
+                    style={{ borderRadius: `${Math.min(radius, 8) / 16}rem` }}
                     aria-label="Remove from wishlist"
                   >
                     <Trash2 className="h-4 w-4" />

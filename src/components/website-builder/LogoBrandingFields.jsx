@@ -94,7 +94,7 @@ export default function LogoBrandingFields() {
                 alt="Store logo preview"
                 className="h-9 w-auto max-w-[110px] rounded object-contain bg-white border border-border p-0.5"
               />
-              <span className="text-[11px] text-muted-foreground truncate">
+              <span className="text-[0.6875rem] text-muted-foreground truncate">
                 Custom logo active
               </span>
             </div>
@@ -202,7 +202,7 @@ export default function LogoBrandingFields() {
           ))}
 
           {navLinks.length === 0 && (
-            <p className="text-[11px] text-muted-foreground text-center py-2">
+            <p className="text-[0.6875rem] text-muted-foreground text-center py-2">
               No navbar links. Click &quot;Add Link&quot; above.
             </p>
           )}

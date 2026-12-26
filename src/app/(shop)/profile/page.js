@@ -290,7 +290,7 @@ function ProfileDashboardContent() {
       {/* Customer Header Banner */}
       <div
         className="border border-gray-200 bg-white p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-6"
-        style={{ borderRadius: `${Math.max(radius, 12)}px` }}
+        style={{ borderRadius: `${Math.max(radius, 12) / 16}rem` }}
       >
         <div className="flex items-center gap-4">
           <div
@@ -305,7 +305,7 @@ function ProfileDashboardContent() {
                 {displayName}
               </h1>
               {isCustomerLoggedIn && (
-                <span className="rounded-full bg-green-50 px-2.5 py-0.5 text-[11px] font-semibold text-green-700">
+                <span className="rounded-full bg-green-50 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-green-700">
                   Signed In
                 </span>
               )}
@@ -330,10 +330,10 @@ function ProfileDashboardContent() {
       </div>
 
       {/* Dashboard Shell: Left Navigation + Active Tab Content */}
-      <div className="grid gap-6 lg:grid-cols-[240px_1fr] items-start">
+      <div className="grid gap-6 lg:grid-cols-[15rem_1fr] items-start">
         <aside
           className="border border-gray-200 bg-white p-2.5 shadow-2xs flex lg:flex-col gap-1 overflow-x-auto"
-          style={{ borderRadius: `${radius}px` }}
+          style={{ borderRadius: `${radius / 16}rem` }}
         >
           {ACCOUNT_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -387,7 +387,7 @@ function ProfileDashboardContent() {
                 {count !== null && (
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 text-[11px]",
+                      "rounded-full px-2 py-0.5 text-[0.6875rem]",
                       active
                         ? "bg-white/20 text-white"
                         : "bg-gray-100 text-gray-600"
@@ -417,7 +417,7 @@ function ProfileDashboardContent() {
           <form
             onSubmit={handleSaveProfile}
             className="border border-gray-200 bg-white p-6 space-y-5 shadow-2xs"
-            style={{ borderRadius: `${radius}px` }}
+            style={{ borderRadius: `${radius / 16}rem` }}
           >
             <div className="border-b border-gray-100 pb-3">
               <h2 className="text-base font-bold text-gray-900">
@@ -463,7 +463,7 @@ function ProfileDashboardContent() {
               className="inline-flex items-center justify-center gap-2 py-2.5 px-6 text-sm font-semibold text-white hover:opacity-90 cursor-pointer"
               style={{
                 backgroundColor: primaryColor,
-                borderRadius: `${radius}px`,
+                borderRadius: `${radius / 16}rem`,
               }}
             >
               <Save className="h-4 w-4" />
@@ -476,7 +476,7 @@ function ProfileDashboardContent() {
         {activeTab === "addresses" && (
           <div
             className="border border-gray-200 bg-white p-6 shadow-2xs"
-            style={{ borderRadius: `${radius}px` }}
+            style={{ borderRadius: `${radius / 16}rem` }}
           >
             <AddressBook primaryColor={primaryColor} radius={radius} />
           </div>
@@ -486,7 +486,7 @@ function ProfileDashboardContent() {
         {activeTab === "orders" && (
           <div
             className="border border-gray-200 bg-white p-6 space-y-5 shadow-2xs"
-            style={{ borderRadius: `${radius}px` }}
+            style={{ borderRadius: `${radius / 16}rem` }}
           >
             <div className="border-b border-gray-100 pb-3">
               <h2 className="text-base font-bold text-gray-900">
@@ -512,7 +512,7 @@ function ProfileDashboardContent() {
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white"
                   style={{
                     backgroundColor: primaryColor,
-                    borderRadius: `${radius}px`,
+                    borderRadius: `${radius / 16}rem`,
                   }}
                 >
                   <ShoppingBag className="h-3.5 w-3.5" />
@@ -526,7 +526,7 @@ function ProfileDashboardContent() {
                     key={order.id}
                     href={`/orders/${encodeURIComponent(order.id)}`}
                     className="block border border-gray-200 p-4 space-y-3 hover:border-gray-300 hover:bg-gray-50/40 transition-colors"
-                    style={{ borderRadius: `${Math.min(radius, 8)}px` }}
+                    style={{ borderRadius: `${Math.min(radius, 8) / 16}rem` }}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2.5">
                       <div>
@@ -540,7 +540,7 @@ function ProfileDashboardContent() {
                       <div className="flex items-center gap-2">
                         <span
                           className={cn(
-                            "rounded-full px-3 py-0.5 text-[11px] font-semibold uppercase",
+                            "rounded-full px-3 py-0.5 text-[0.6875rem] font-semibold uppercase",
                             String(order.status || "")
                               .toLowerCase()
                               .includes("cancel") ||
@@ -564,7 +564,7 @@ function ProfileDashboardContent() {
                           {order.status}
                         </span>
                         <span
-                          className="text-[11px] font-semibold"
+                          className="text-[0.6875rem] font-semibold"
                           style={{ color: primaryColor }}
                         >
                           View Details →
@@ -615,7 +615,7 @@ function ProfileDashboardContent() {
         {activeTab === "wishlist" && (
           <div
             className="border border-gray-200 bg-white p-6 space-y-5 shadow-2xs"
-            style={{ borderRadius: `${radius}px` }}
+            style={{ borderRadius: `${radius / 16}rem` }}
           >
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div>
@@ -646,7 +646,7 @@ function ProfileDashboardContent() {
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white"
                   style={{
                     backgroundColor: primaryColor,
-                    borderRadius: `${radius}px`,
+                    borderRadius: `${radius / 16}rem`,
                   }}
                 >
                   Browse Products
@@ -683,7 +683,7 @@ function ProfileDashboardContent() {
                     <div
                       key={product.id}
                       className="flex flex-col border border-gray-200 bg-white overflow-hidden"
-                      style={{ borderRadius: `${radius}px` }}
+                      style={{ borderRadius: `${radius / 16}rem` }}
                     >
                       <Link
                         href={`/product/${productSlug}`}
@@ -720,7 +720,7 @@ function ProfileDashboardContent() {
                               backgroundColor: isOutOfStock
                                 ? undefined
                                 : primaryColor,
-                              borderRadius: `${Math.min(radius, 8)}px`,
+                              borderRadius: `${Math.min(radius, 8) / 16}rem`,
                             }}
                           >
                             <ShoppingBag className="h-3.5 w-3.5" />
@@ -737,7 +737,7 @@ function ProfileDashboardContent() {
                               toast.success("Removed from wishlist");
                             }}
                             className="flex h-8 w-8 items-center justify-center border border-gray-200 text-gray-500 hover:text-red-500 cursor-pointer"
-                            style={{ borderRadius: `${Math.min(radius, 8)}px` }}
+                            style={{ borderRadius: `${Math.min(radius, 8) / 16}rem` }}
                             aria-label="Remove from wishlist"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -756,7 +756,7 @@ function ProfileDashboardContent() {
         {activeTab === "cart" && (
           <div
             className="border border-gray-200 bg-white p-6 space-y-5 shadow-2xs"
-            style={{ borderRadius: `${radius}px` }}
+            style={{ borderRadius: `${radius / 16}rem` }}
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
               <div>
@@ -773,7 +773,7 @@ function ProfileDashboardContent() {
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white"
                   style={{
                     backgroundColor: "#FF6B00",
-                    borderRadius: `${Math.min(radius, 8)}px`,
+                    borderRadius: `${Math.min(radius, 8) / 16}rem`,
                   }}
                 >
                   Proceed to Checkout
@@ -795,7 +795,7 @@ function ProfileDashboardContent() {
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white"
                   style={{
                     backgroundColor: primaryColor,
-                    borderRadius: `${radius}px`,
+                    borderRadius: `${radius / 16}rem`,
                   }}
                 >
                   <ShoppingBag className="h-3.5 w-3.5" />

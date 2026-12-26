@@ -64,7 +64,7 @@ export default function CartPage() {
         <Link
           href="/shop"
           className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
-          style={{ backgroundColor: primaryColor, borderRadius: `${radius}px` }}
+          style={{ backgroundColor: primaryColor, borderRadius: `${radius / 16}rem` }}
         >
           Continue Shopping
           <ArrowRight className="h-4 w-4" />
@@ -91,7 +91,7 @@ export default function CartPage() {
       {/* Free Shipping Progress */}
       <div
         className="border border-gray-200 bg-gray-50/70 p-4 space-y-2"
-        style={{ borderRadius: `${radius}px` }}
+        style={{ borderRadius: `${radius / 16}rem` }}
       >
         <div className="flex items-center gap-2 text-xs font-medium text-gray-700">
           <Truck className="h-4 w-4" style={{ color: primaryColor }} />
@@ -121,7 +121,7 @@ export default function CartPage() {
             <div
               key={item.id}
               className="flex gap-4 border border-gray-200 bg-white p-4 shadow-2xs"
-              style={{ borderRadius: `${radius}px` }}
+              style={{ borderRadius: `${radius / 16}rem` }}
             >
               <Link
                 href={`/product/${item.productSlug || item.id}`}
@@ -142,7 +142,7 @@ export default function CartPage() {
               <div className="flex flex-1 flex-col justify-between min-w-0">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">
+                    <span className="text-[0.6875rem] font-medium uppercase tracking-wider text-gray-400">
                       {item.category}
                     </span>
                     <Link
@@ -224,7 +224,7 @@ export default function CartPage() {
         {/* Summary */}
         <div
           className="border border-gray-200 bg-white p-6 space-y-5 shadow-xs"
-          style={{ borderRadius: `${radius}px` }}
+          style={{ borderRadius: `${radius / 16}rem` }}
         >
           <h2 className="text-lg font-bold text-gray-900">Order Summary</h2>
 
@@ -273,7 +273,7 @@ export default function CartPage() {
           <Link
             href={isCustomerLoggedIn ? "/checkout" : "/login?redirect=/checkout"}
             className="flex w-full items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-white shadow-sm hover:opacity-90 transition-opacity"
-            style={{ backgroundColor: primaryColor, borderRadius: `${radius}px` }}
+            style={{ backgroundColor: primaryColor, borderRadius: `${radius / 16}rem` }}
           >
             {isCustomerLoggedIn ? "Proceed to Checkout" : "Sign In to Checkout"}
             <ArrowRight className="h-4 w-4" />

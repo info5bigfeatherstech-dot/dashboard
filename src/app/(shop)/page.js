@@ -80,7 +80,7 @@ function CategoryProductSection({
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div className="grid grid-cols-1 min-[22.5em]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
             {Array.from({ length: Math.min(limit, 4) }).map((_, i) => (
               <div
                 key={i}
@@ -89,7 +89,7 @@ function CategoryProductSection({
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div className="grid grid-cols-1 min-[22.5em]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
             {products.map((product) => (
               <ProductCard
                 key={product.id}
@@ -131,7 +131,7 @@ export default function StorefrontHomePage() {
       <section className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6 lg:px-8">
         <div
           className="relative overflow-hidden bg-[#0B245B] text-white"
-          style={{ borderRadius: `${Math.max(radius, 12)}px` }}
+          style={{ borderRadius: `${Math.max(radius, 12) / 16}rem` }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -161,13 +161,13 @@ export default function StorefrontHomePage() {
                 essentials — designed to elevate your daily routine.
               </p>
 
-              <div className="flex flex-col min-[400px]:flex-row flex-wrap items-stretch min-[400px]:items-center gap-3 pt-2">
+              <div className="flex flex-col min-[25em]:flex-row flex-wrap items-stretch min-[25em]:items-center gap-3 pt-2">
                 <Link
                   href="/shop"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 sm:px-7 sm:py-3.5 text-sm font-semibold text-white hover:opacity-95 transition-all"
                   style={{
                     backgroundColor: accentColor,
-                    borderRadius: `${radius}px`,
+                    borderRadius: `${radius / 16}rem`,
                   }}
                 >
                   Shop Collection
@@ -176,7 +176,7 @@ export default function StorefrontHomePage() {
                 <Link
                   href="/shop?category=Apparel"
                   className="inline-flex items-center justify-center gap-2 border border-white/30 bg-[#0B245B]/80 backdrop-blur-sm px-6 py-3 sm:py-3.5 text-sm font-semibold text-white hover:bg-[#0B245B] transition-colors"
-                  style={{ borderRadius: `${radius}px` }}
+                  style={{ borderRadius: `${radius / 16}rem` }}
                 >
                   Explore Apparel
                 </Link>
@@ -281,7 +281,7 @@ export default function StorefrontHomePage() {
                 key={cat._id || cat.name}
                 href={`/shop?category=${encodeURIComponent(cat.slug || cat.name)}`}
                 className="group relative aspect-[4/3] overflow-hidden border border-gray-200 bg-gradient-to-br from-[#0B245B] to-[#133A8A] shadow-xs transition-transform duration-300 hover:-translate-y-1"
-                style={{ borderRadius: `${radius}px` }}
+                style={{ borderRadius: `${radius / 16}rem` }}
               >
                 {imgSrc && (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -297,7 +297,7 @@ export default function StorefrontHomePage() {
                     <Icon className="h-3.5 w-3.5" />
                   </div>
                   <p className="text-sm font-bold">{cat.name}</p>
-                  <p className="text-[11px] text-white/75">
+                  <p className="text-[0.6875rem] text-white/75">
                     {cat.count || "Explore"}
                   </p>
                 </div>
@@ -359,7 +359,7 @@ export default function StorefrontHomePage() {
           className="relative overflow-hidden px-6 py-12 sm:px-14 sm:py-16 text-white shadow-md"
           style={{
             backgroundColor: primaryColor,
-            borderRadius: `${Math.max(radius, 12)}px`,
+            borderRadius: `${Math.max(radius, 12) / 16}rem`,
           }}
         >
           <div className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-white/10" />
@@ -382,7 +382,7 @@ export default function StorefrontHomePage() {
             <Link
               href="/shop"
               className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-bold text-white shadow-sm hover:opacity-95 transition-opacity shrink-0"
-              style={{ backgroundColor: accentColor, borderRadius: `${radius}px` }}
+              style={{ backgroundColor: accentColor, borderRadius: `${radius / 16}rem` }}
             >
               Claim Offer Now
               <ArrowRight className="h-4 w-4" />

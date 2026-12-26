@@ -52,7 +52,7 @@ export default function ImageGalleryInput({
     <div className="space-y-2.5">
       <div className="flex items-center justify-between">
         <Label className="text-xs">{label}</Label>
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-[0.6875rem] text-muted-foreground">
           {images.length} {images.length === 1 ? "image" : "images"}
         </span>
       </div>
@@ -75,7 +75,7 @@ export default function ImageGalleryInput({
         <span className="text-xs font-medium text-foreground">
           Upload images
         </span>
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-[0.6875rem] text-muted-foreground">
           Select one or multiple files (PNG, JPG, WebP)
         </span>
       </button>
@@ -128,7 +128,7 @@ export default function ImageGalleryInput({
               >
                 <X className="h-3 w-3" />
               </button>
-              <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1 text-[10px] font-medium text-white">
+              <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1 text-[0.625rem] font-medium text-white">
                 {idx + 1}
               </span>
             </div>

@@ -41,7 +41,7 @@ export default function SettingsPage() {
 
       <form
         onSubmit={handleSave}
-        className="max-w-2xl rounded-lg border border-border bg-card p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04)] space-y-6"
+        className="max-w-2xl rounded-lg border border-border bg-card p-6 shadow-[0_0.0625rem_0.125rem_rgba(16,24,40,0.04)] space-y-6"
       >
         {isLoading ? (
           <div className="space-y-4">
