@@ -13,9 +13,28 @@ export const PRODUCTS_DATA = [
     sku: "SKU-KRT-101",
     category: "Apparel",
     price: 1899,
+    mrp: 2499,
     stock: 45,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&h=600&fit=crop",
+    image: "",
+    images: [
+      "",
+      "",
+      "",
+    ],
+    description:
+      "Tailored from 100% breathable combed cotton for all-day comfort. Features a refined mandarin collar, reinforced side slits, and a relaxed festive silhouette.",
+    highlights: [
+      "100% pure combed cotton fabric",
+      "Pre-washed for zero shrinkage",
+      "Regular comfort fit with side pockets",
+      "Machine wash cold, gentle cycle",
+    ],
+    variants: [
+      { id: "v-krt-m", label: "M", price: 1899, stock: 15 },
+      { id: "v-krt-l", label: "L", price: 1899, stock: 20 },
+      { id: "v-krt-xl", label: "XL", price: 1999, stock: 10 },
+    ],
   },
   {
     id: "prod-2",
@@ -26,7 +45,7 @@ export const PRODUCTS_DATA = [
     price: 3499,
     stock: 18,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&h=600&fit=crop",
+    image: "",
   },
   {
     id: "prod-3",
@@ -37,7 +56,7 @@ export const PRODUCTS_DATA = [
     price: 2750,
     stock: 0,
     status: "OUT-OF-STOCK",
-    image: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=600&h=600&fit=crop",
+    image: "",
   },
   {
     id: "prod-4",
@@ -46,9 +65,26 @@ export const PRODUCTS_DATA = [
     sku: "SKU-AUD-412",
     category: "Electronics",
     price: 6499,
+    mrp: 8999,
     stock: 32,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=600&fit=crop",
+    image: "",
+    images: [
+      "",
+      "",
+    ],
+    description:
+      "Studio-grade wireless over-ear headphones featuring hybrid active noise cancellation, 40mm dynamic drivers, and 40 hours of continuous playback.",
+    highlights: [
+      "Hybrid Active Noise Cancellation (-35dB)",
+      "40-hour battery + USB-C fast charge",
+      "Bluetooth 5.3 with dual-device pairing",
+      "Memory-foam protein leather ear cushions",
+    ],
+    variants: [
+      { id: "v-aud-blk", label: "Matte Black", price: 6499, stock: 20 },
+      { id: "v-aud-slv", label: "Silver Mist", price: 6699, stock: 12 },
+    ],
   },
   {
     id: "prod-5",
@@ -59,7 +95,7 @@ export const PRODUCTS_DATA = [
     price: 1450,
     stock: 64,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600&h=600&fit=crop",
+    image: "",
   },
   {
     id: "prod-6",
@@ -70,7 +106,7 @@ export const PRODUCTS_DATA = [
     price: 4200,
     stock: 9,
     status: "DRAFT",
-    image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&h=600&fit=crop",
+    image: "",
   },
   {
     id: "prod-7",
@@ -81,7 +117,7 @@ export const PRODUCTS_DATA = [
     price: 3999,
     stock: 27,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&h=600&fit=crop",
+    image: "",
   },
   {
     id: "prod-8",
@@ -92,7 +128,7 @@ export const PRODUCTS_DATA = [
     price: 2199,
     stock: 0,
     status: "OUT-OF-STOCK",
-    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&h=600&fit=crop",
+    image: "",
   },
   {
     id: "prod-9",
@@ -103,7 +139,7 @@ export const PRODUCTS_DATA = [
     price: 5499,
     stock: 14,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=600&fit=crop",
+    image: "",
   },
   {
     id: "prod-10",
@@ -114,7 +150,7 @@ export const PRODUCTS_DATA = [
     price: 799,
     stock: 80,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1603006905003-be475563bc59?w=600&h=600&fit=crop",
+    image: "",
   },
   {
     id: "prod-11",
@@ -125,7 +161,7 @@ export const PRODUCTS_DATA = [
     price: 2899,
     stock: 12,
     status: "DRAFT",
-    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&h=600&fit=crop",
+    image: "",
   },
   {
     id: "prod-12",
@@ -136,7 +172,7 @@ export const PRODUCTS_DATA = [
     price: 4899,
     stock: 21,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600&h=600&fit=crop",
+    image: "",
   },
   {
     id: "prod-13",
@@ -147,7 +183,7 @@ export const PRODUCTS_DATA = [
     price: 399,
     stock: 120,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?w=600&h=600&fit=crop",
+    image: "",
   },
   {
     id: "prod-14",
@@ -158,7 +194,7 @@ export const PRODUCTS_DATA = [
     price: 499,
     stock: 75,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=600&h=600&fit=crop",
+    image: "",
   },
   {
     id: "prod-15",
@@ -169,7 +205,7 @@ export const PRODUCTS_DATA = [
     price: 349,
     stock: 95,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=600&h=600&fit=crop",
+    image: "",
   },
   {
     id: "prod-16",
@@ -180,6 +216,6 @@ export const PRODUCTS_DATA = [
     price: 549,
     stock: 58,
     status: "ACTIVE",
-    image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=600&h=600&fit=crop",
+    image: "",
   },
 ];

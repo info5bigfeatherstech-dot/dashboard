@@ -60,7 +60,7 @@ export const DEFAULT_SECTION_TEMPLATES = {
       buttonLink: "/shop",
       mediaType: "image",
       images: [
-        "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&h=600&fit=crop",
+        "",
       ],
       videoUrl: "",
       variant: "centered",
@@ -129,8 +129,7 @@ export const INITIAL_WEBSITE_CONFIG = {
     navLinks: [
       { label: "Home", href: "/" },
       { label: "Shop", href: "/shop" },
-      { label: "Wishlist", href: "/wishlist" },
-      { label: "Profile", href: "/profile" },
+      { label: "Contact Us", href: "/contact" },
     ],
   },
   pages: [

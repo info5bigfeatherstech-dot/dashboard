@@ -1,7 +1,7 @@
 "use client";
 
 import { Play } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import PageShell from "@/components/layout/PageShell";
 import PageHeader from "@/components/layout/PageHeader";
 import DataTable from "@/components/common/DataTable";

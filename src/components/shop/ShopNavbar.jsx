@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -14,18 +14,33 @@ import {
 } from "lucide-react";
 import { useWebsiteBuilderStore } from "@/store/useWebsiteBuilderStore";
 import { useShopStore } from "@/store/useShopStore";
+import { useCustomerAuthStore } from "@/store/useCustomerAuthStore";
 import CartDrawer from "@/components/shop/CartDrawer";
+import SearchModal from "@/components/shop/SearchModal";
 import BrandLogo from "@/components/shop/BrandLogo";
 import { cn } from "@/lib/utils";
 
 export default function ShopNavbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const theme = useWebsiteBuilderStore((s) => s.config.theme);
   const cart = useShopStore((s) => s.cart);
   const wishlist = useShopStore((s) => s.wishlist);
   const openCart = useShopStore((s) => s.openCart);
+  const isCustomerLoggedIn = useCustomerAuthStore((s) => s.isAuthenticated);
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = wishlist.length;
@@ -40,14 +55,17 @@ export default function ShopNavbar() {
       ? "DigiVentureX"
       : theme.brandName;
 
-  const navLinks = Array.isArray(theme?.navLinks)
-    ? theme.navLinks
+  const rawLinks = Array.isArray(theme?.navLinks)
+    ? theme.navLinks.filter(
+        (l) => l?.href !== "/wishlist" && l?.href !== "/profile"
+      )
     : [
         { href: "/", label: "Home" },
         { href: "/shop", label: "Shop" },
-        { href: "/wishlist", label: "Wishlist" },
-        { href: "/profile", label: "Profile" },
       ];
+  const navLinks = rawLinks.some((l) => l?.href === "/contact")
+    ? rawLinks
+    : [...rawLinks, { href: "/contact", label: "Contact Us" }];
 
   return (
     <div className="sticky top-0 z-40">
@@ -64,9 +82,9 @@ export default function ShopNavbar() {
       </div>
 
       <header className="border-b border-gray-200/80 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-24 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Brand / Custom Logo */}
-          <Link href="/" className="min-w-0 transition-opacity hover:opacity-90">
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 sm:gap-6 px-4 sm:px-6 lg:px-8">
+          {/* Left: Brand / Custom Logo */}
+          <Link href="/" className="min-w-0 shrink-0 transition-opacity hover:opacity-90">
             <BrandLogo
               logoUrl={theme?.logoUrl}
               brandName={brandName}
@@ -74,41 +92,71 @@ export default function ShopNavbar() {
             />
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-7">
-            {navLinks.map((link, idx) => {
-              const active =
-                link.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(link.href);
-              return (
-                <Link
-                  key={`${link.href}-${idx}`}
-                  href={link.href || "/"}
-                  className={cn(
-                    "relative py-1 text-sm font-medium transition-colors",
-                    active
-                      ? "text-gray-900"
-                      : "text-gray-500 hover:text-gray-900"
-                  )}
-                  style={active ? { color: primaryColor } : undefined}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Right Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
-            <Link
-              href="/shop"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+          {/* Center: Search Bar */}
+          <div className="hidden md:flex flex-1 justify-center max-w-md mx-auto">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="flex w-full items-center justify-between gap-2 rounded-full border border-gray-200 bg-gray-50/80 px-4 py-2 text-left text-xs text-gray-500 hover:border-gray-300 hover:bg-white transition-all cursor-pointer"
               aria-label="Search catalog"
-              title="Browse & Search"
             >
-              <Search className="h-[18px] w-[18px]" />
-            </Link>
+              <span className="flex items-center gap-2 truncate">
+                <Search className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                <span className="truncate">Search products, brands...</span>
+              </span>
+              <kbd className="hidden lg:inline-flex items-center rounded border border-gray-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-gray-400">
+                Ctrl K
+              </kbd>
+            </button>
+          </div>
+
+          {/* Right: Nav Links + Action Icons */}
+          <div className="flex items-center gap-4 lg:gap-6 shrink-0">
+            <nav className="hidden md:flex items-center gap-5">
+              {navLinks.map((link, idx) => {
+                const active =
+                  link.href === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(link.href);
+                return (
+                  <Link
+                    key={`${link.href}-${idx}`}
+                    href={link.href || "/"}
+                    className={cn(
+                      "group relative py-1.5 text-sm font-medium transition-colors whitespace-nowrap",
+                      active
+                        ? "text-gray-900 font-semibold"
+                        : "text-gray-500 hover:text-gray-900"
+                    )}
+                    style={active ? { color: primaryColor } : undefined}
+                  >
+                    {link.label}
+                    <span
+                      className={cn(
+                        "absolute bottom-0 left-0 h-0.5 rounded-full transition-all duration-200",
+                        active ? "w-full" : "w-0 group-hover:w-full"
+                      )}
+                      style={{
+                        backgroundColor: active ? primaryColor : "#FF6B00",
+                      }}
+                    />
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className="hidden md:block h-5 w-px bg-gray-200" />
+
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="flex md:hidden h-9 w-9 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors cursor-pointer"
+                aria-label="Search catalog"
+                title="Search (Ctrl+K)"
+              >
+                <Search className="h-[18px] w-[18px]" />
+              </button>
 
             <Link
               href="/wishlist"
@@ -143,13 +191,24 @@ export default function ShopNavbar() {
               )}
             </button>
 
-            <Link
-              href="/profile"
-              className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
-              aria-label="Profile"
-            >
-              <User className="h-[18px] w-[18px]" />
-            </Link>
+            {isCustomerLoggedIn ? (
+              <Link
+                href="/profile"
+                className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+                aria-label="Profile"
+                title="My Account"
+              >
+                <User className="h-[18px] w-[18px]" />
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity ml-1"
+                style={{ backgroundColor: primaryColor }}
+              >
+                Sign In
+              </Link>
+            )}
 
             <button
               type="button"
@@ -159,6 +218,7 @@ export default function ShopNavbar() {
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
+            </div>
           </div>
         </div>
 
@@ -189,6 +249,7 @@ export default function ShopNavbar() {
         )}
       </header>
       <CartDrawer />
+      <SearchModal open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
   );
 }

@@ -25,14 +25,14 @@ export const ORDERS_DATA = [
         sku: "SKU-KRT-101",
         qty: 2,
         price: 1899,
-        image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=120&h=120&fit=crop",
+        image: "",
       },
       {
         name: "Sandalwood Soy Scented Candle",
         sku: "SKU-CND-508",
         qty: 1,
         price: 799,
-        image: "https://images.unsplash.com/photo-1602874801007-bd458bb1b8b6?w=120&h=120&fit=crop",
+        image: "",
       },
     ],
     timeline: [
@@ -61,7 +61,7 @@ export const ORDERS_DATA = [
         sku: "SKU-BAG-204",
         qty: 1,
         price: 3499,
-        image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=120&h=120&fit=crop",
+        image: "",
       },
     ],
     timeline: [
@@ -90,14 +90,14 @@ export const ORDERS_DATA = [
         sku: "SKU-AUD-412",
         qty: 1,
         price: 6499,
-        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=120&h=120&fit=crop",
+        image: "",
       },
       {
         name: "Linen Mandarin Collar Shirt",
         sku: "SKU-LIN-501",
         qty: 1,
         price: 1450,
-        image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=120&h=120&fit=crop",
+        image: "",
       },
     ],
     timeline: [
@@ -125,7 +125,7 @@ export const ORDERS_DATA = [
         sku: "SKU-CRM-309",
         qty: 1,
         price: 2750,
-        image: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=120&h=120&fit=crop",
+        image: "",
       },
     ],
     timeline: [
@@ -152,14 +152,14 @@ export const ORDERS_DATA = [
         sku: "SKU-WTC-507",
         qty: 1,
         price: 5499,
-        image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=120&h=120&fit=crop",
+        image: "",
       },
       {
         name: "Running Shoes AirStride Pro",
         sku: "SKU-SHU-504",
         qty: 1,
         price: 3899,
-        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=120&h=120&fit=crop",
+        image: "",
       },
     ],
     timeline: [
@@ -186,7 +186,7 @@ export const ORDERS_DATA = [
         sku: "SKU-DUP-505",
         qty: 1,
         price: 2199,
-        image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=120&h=120&fit=crop",
+        image: "",
       },
     ],
     timeline: [

@@ -13,7 +13,7 @@ import {
   Phone,
   User,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import PageShell from "@/components/layout/PageShell";
 import ProductCell from "@/components/common/ProductCell";
 import StatusBadge from "@/components/common/StatusBadge";

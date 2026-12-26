@@ -12,15 +12,18 @@ import {
   Trash2,
   Truck,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useShopStore } from "@/store/useShopStore";
+import { useCustomerAuthStore } from "@/store/useCustomerAuthStore";
+import { useRemoveCartItem, useUpdateCartItem } from "@/hooks/useCart";
 import { useWebsiteBuilderStore } from "@/store/useWebsiteBuilderStore";
 import { Input } from "@/components/ui/input";
 
 export default function CartPage() {
   const cart = useShopStore((s) => s.cart);
-  const updateQuantity = useShopStore((s) => s.updateQuantity);
-  const removeFromCart = useShopStore((s) => s.removeFromCart);
+  const isCustomerLoggedIn = useCustomerAuthStore((s) => s.isAuthenticated);
+  const updateCartItem = useUpdateCartItem();
+  const removeCartItem = useRemoveCartItem();
 
   const theme = useWebsiteBuilderStore((s) => s.config.theme);
   const primaryColor = theme?.primaryColor || "#2563EB";
@@ -121,7 +124,7 @@ export default function CartPage() {
               style={{ borderRadius: `${radius}px` }}
             >
               <Link
-                href={`/product/${item.id}`}
+                href={`/product/${item.productSlug || item.id}`}
                 className="h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-gray-100 flex items-center justify-center"
               >
                 {item.image ? (
@@ -143,7 +146,7 @@ export default function CartPage() {
                       {item.category}
                     </span>
                     <Link
-                      href={`/product/${item.id}`}
+                      href={`/product/${item.productSlug || item.id}`}
                       className="block text-sm sm:text-base font-semibold text-gray-900 hover:underline line-clamp-1"
                     >
                       {item.name}
@@ -154,7 +157,12 @@ export default function CartPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => removeFromCart(item.id)}
+                    onClick={() =>
+                      removeCartItem.mutate({
+                        productId: item.productId || item.id,
+                        variantId: item.variantId,
+                      })
+                    }
                     className="text-gray-400 hover:text-red-500 p-1.5 rounded-md hover:bg-red-50 transition-colors"
                     aria-label={`Remove ${item.name}`}
                   >
@@ -166,7 +174,20 @@ export default function CartPage() {
                   <div className="inline-flex items-center rounded-lg border border-gray-200 bg-gray-50/50">
                     <button
                       type="button"
-                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                      onClick={() => {
+                        if (item.quantity <= 1) {
+                          removeCartItem.mutate({
+                            productId: item.productId || item.id,
+                            variantId: item.variantId,
+                          });
+                        } else {
+                          updateCartItem.mutate({
+                            productId: item.productId || item.id,
+                            variantId: item.variantId,
+                            quantity: item.quantity - 1,
+                          });
+                        }
+                      }}
                       className="flex h-8 w-8 items-center justify-center text-gray-600 hover:bg-gray-100 rounded-l-lg"
                       aria-label="Decrease quantity"
                     >
@@ -177,7 +198,13 @@ export default function CartPage() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                      onClick={() =>
+                        updateCartItem.mutate({
+                          productId: item.productId || item.id,
+                          variantId: item.variantId,
+                          quantity: item.quantity + 1,
+                        })
+                      }
                       className="flex h-8 w-8 items-center justify-center text-gray-600 hover:bg-gray-100 rounded-r-lg"
                       aria-label="Increase quantity"
                     >
@@ -244,11 +271,11 @@ export default function CartPage() {
           </div>
 
           <Link
-            href="/checkout"
+            href={isCustomerLoggedIn ? "/checkout" : "/login?redirect=/checkout"}
             className="flex w-full items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-white shadow-sm hover:opacity-90 transition-opacity"
             style={{ backgroundColor: primaryColor, borderRadius: `${radius}px` }}
           >
-            Proceed to Checkout
+            {isCustomerLoggedIn ? "Proceed to Checkout" : "Sign In to Checkout"}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

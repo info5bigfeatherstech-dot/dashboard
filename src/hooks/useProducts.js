@@ -1,9 +1,21 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { searchProducts } from "@/services/search.service";
 import {
   getProducts,
+  getAllStorefrontProducts,
+  getProductsByCategory,
+  getProductsByTag,
+  getProductById,
+  getProductReviews,
   getProductStats,
+  getPublicCoupons,
   createProduct,
   updateProduct,
   deleteProduct,
@@ -12,6 +24,12 @@ import {
 export const productKeys = {
   all: ["products"],
   list: (params) => ["products", "list", params],
+  storefrontAll: (filters) => ["products", "storefront", "all", filters],
+  byCategory: (params) => ["products", "category", params],
+  byTag: (params) => ["products", "tag", params],
+  detail: (id) => ["products", "detail", id],
+  reviews: (id) => ["products", "reviews", id],
+  coupons: () => ["public", "coupons"],
   stats: () => ["products", "stats"],
 };
 
@@ -20,6 +38,121 @@ export function useProducts(params) {
     queryKey: productKeys.list(params),
     queryFn: () => getProducts(params),
     placeholderData: (prev) => prev,
+  });
+}
+
+export function useStorefrontProducts(filters = {}) {
+  return useQuery({
+    queryKey: productKeys.storefrontAll(filters),
+    queryFn: () => getAllStorefrontProducts(filters),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useInfiniteStorefrontProducts({
+  limit = 20,
+  category = "All",
+  search = "",
+  maxPrice = 0,
+} = {}) {
+  const cleanSearch = String(search || "").trim();
+  const cleanCategory = String(category || "All");
+
+  return useInfiniteQuery({
+    queryKey: [
+      "products",
+      "infinite",
+      {
+        limit,
+        category: cleanCategory,
+        search: cleanSearch,
+        maxPrice,
+      },
+    ],
+    initialPageParam: 1,
+    queryFn: async ({ pageParam = 1 }) => {
+      if (cleanSearch) {
+        return searchProducts({
+          q: cleanSearch,
+          page: pageParam,
+          limit,
+        });
+      }
+      if (cleanCategory.toLowerCase() !== "all") {
+        return getProductsByCategory({
+          slug: cleanCategory,
+          page: pageParam,
+          limit,
+        });
+      }
+      return getAllStorefrontProducts({
+        page: pageParam,
+        limit,
+        ...(maxPrice > 0 ? { maxPrice } : {}),
+      });
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      const items = lastPage?.products || lastPage?.data || [];
+      const pagination = lastPage?.pagination;
+      if (pagination && typeof pagination.hasMore === "boolean") {
+        return pagination.hasMore ? allPages.length + 1 : undefined;
+      }
+      if (typeof lastPage?.hasMore === "boolean") {
+        return lastPage.hasMore ? allPages.length + 1 : undefined;
+      }
+      const total = Number(lastPage?.total ?? pagination?.total ?? 0);
+      if (total > 0) {
+        const loaded = allPages.reduce(
+          (sum, p) => sum + (p?.products?.length || p?.data?.length || 0),
+          0
+        );
+        return loaded < total ? allPages.length + 1 : undefined;
+      }
+      return items.length >= limit ? allPages.length + 1 : undefined;
+    },
+    placeholderData: (prev) => prev,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useProductsByCategory({ slug, page = 1, limit = 24, tags = "" }) {
+  return useQuery({
+    queryKey: productKeys.byCategory({ slug, page, limit, tags }),
+    queryFn: () => getProductsByCategory({ slug, page, limit, tags }),
+    enabled: Boolean(slug) && slug.toLowerCase() !== "all",
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useProductsByTag({ tag, page = 1, limit = 12 }) {
+  return useQuery({
+    queryKey: productKeys.byTag({ tag, page, limit }),
+    queryFn: () => getProductsByTag({ tag, page, limit }),
+    enabled: Boolean(tag),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useProduct(id) {
+  return useQuery({
+    queryKey: productKeys.detail(id),
+    queryFn: () => getProductById(id),
+    enabled: Boolean(id),
+  });
+}
+
+export function useProductReviews(productId) {
+  return useQuery({
+    queryKey: productKeys.reviews(productId),
+    queryFn: () => getProductReviews(productId),
+    enabled: Boolean(productId),
+  });
+}
+
+export function usePublicCoupons() {
+  return useQuery({
+    queryKey: productKeys.coupons(),
+    queryFn: getPublicCoupons,
   });
 }
 

@@ -94,3 +94,27 @@
     @apply bg-page text-foreground font-sans antialiased;
   }
 }
+
+/* Keep Razorpay overlay below toast notifications */
+.razorpay-container {
+  z-index: 99999 !important;
+}
+
+/* Sleek thin scrollbar for filter lists */
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.thin-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #0b245b;
+}

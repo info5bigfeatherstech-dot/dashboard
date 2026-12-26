@@ -8,6 +8,73 @@ const USE_MOCK =
 
 let mockProducts = [...PRODUCTS_DATA];
 
+/**
+ * Normalizes both mock products and live backend products (from /products/all,
+ * /products/category/:slug, /products/:id) into a consistent storefront shape.
+ */
+export function normalizeProduct(p) {
+  if (!p) return null;
+  const v0 = Array.isArray(p.variants) && p.variants.length > 0 ? p.variants[0] : null;
+  const variantImages = Array.isArray(v0?.images)
+    ? v0.images.map((img) => (typeof img === "string" ? img : img?.url)).filter(Boolean)
+    : [];
+  const productImages = Array.isArray(p.images)
+    ? p.images.map((img) => (typeof img === "string" ? img : img?.url)).filter(Boolean)
+    : [];
+  const seoImg = p.seo?.og_image ? [p.seo.og_image] : [];
+  const images =
+    productImages.length > 0
+      ? productImages
+      : variantImages.length > 0
+      ? variantImages
+      : p.image
+      ? [typeof p.image === "string" ? p.image : p.image?.url].filter(Boolean)
+      : seoImg;
+
+  const salePrice = Number(
+    v0?.finalPrice ?? v0?.price?.sale ?? v0?.price?.current ?? p.minPrice ?? v0?.price?.base ?? p.price ?? 0
+  );
+  const mrpPrice = Number(v0?.price?.base ?? p.maxPrice ?? p.mrp ?? salePrice);
+  const stockNum = Number(
+    v0?.inventory?.quantity ?? v0?.availability?.quantity ?? v0?.stock ?? p.stock ?? (p.inStock === false ? 0 : 10)
+  );
+  const categoryName =
+    typeof p.category === "object" && p.category !== null
+      ? p.category.name || "General"
+      : p.category || "General";
+  const categorySlug =
+    typeof p.category === "object" && p.category !== null
+      ? p.category.slug || ""
+      : "";
+
+  const rawStatus = String(p.status || "").toUpperCase();
+  const normalizedStatus =
+    rawStatus === "DRAFT"
+      ? "DRAFT"
+      : stockNum <= 0
+      ? "OUT-OF-STOCK"
+      : rawStatus === "ACTIVE" || p.inStock !== false
+      ? "ACTIVE"
+      : "ACTIVE";
+
+  return {
+    ...p,
+    id: p.slug || p.id || p._id,
+    _id: p._id || p.id,
+    slug: p.slug || p.id || p._id,
+    name: p.name || p.title || "Product",
+    subtitle: p.subtitle || p.shortDescription || (p.brand ? `By ${p.brand}` : ""),
+    category: categoryName,
+    categorySlug,
+    price: salePrice,
+    mrp: mrpPrice > salePrice ? mrpPrice : Math.round(salePrice * 1.25),
+    stock: stockNum,
+    status: normalizedStatus,
+    image: images[0] || "",
+    images,
+  };
+}
+
 const SORT_MAP = {
   price_asc: (a, b) => a.price - b.price,
   price_desc: (a, b) => b.price - a.price,
@@ -23,7 +90,182 @@ export async function getProducts(params = {}) {
       sortMap: SORT_MAP,
     });
   }
-  return api.get("/products", { params });
+  const res = await api.get("/products/all", { params });
+  const rawList = Array.isArray(res?.products)
+    ? res.products
+    : Array.isArray(res?.data)
+    ? res.data
+    : [];
+  const normalized = rawList.map(normalizeProduct).filter(Boolean);
+  return { ...res, data: normalized, products: normalized };
+}
+
+// Storefront: GET /api/products/all (mirrors offer/src/.../userProductsSlice.js)
+export async function getAllStorefrontProducts(filters = {}) {
+  if (USE_MOCK) {
+    await mockDelay(250);
+    const active = mockProducts.filter((p) => p.status !== "DRAFT");
+    return {
+      success: true,
+      products: active,
+      data: active,
+      total: active.length,
+      page: Number(filters.page) || 1,
+    };
+  }
+  const res = await api.get("/products/all", { params: filters });
+  const rawList = Array.isArray(res?.products)
+    ? res.products
+    : Array.isArray(res?.data)
+    ? res.data
+    : [];
+  const normalized = rawList.map(normalizeProduct).filter(Boolean);
+  return { ...res, products: normalized, data: normalized };
+}
+
+// Storefront: GET /api/products/category/:slug?page=&limit=&tags=
+export async function getProductsByCategory({
+  slug,
+  page = 1,
+  limit = 24,
+  tags = "",
+}) {
+  if (USE_MOCK) {
+    await mockDelay(200);
+    const lower = String(slug || "").toLowerCase();
+    const filtered = mockProducts.filter(
+      (p) =>
+        p.status !== "DRAFT" &&
+        (p.category.toLowerCase() === lower ||
+          p.category.toLowerCase().replace(/\s*&\s*/g, "-and-") === lower)
+    );
+    return {
+      success: true,
+      slug,
+      products: filtered,
+      data: filtered,
+      total: filtered.length,
+      page,
+    };
+  }
+  const res = await api.get(`/products/category/${encodeURIComponent(slug)}`, {
+    params: { page, limit, ...(tags ? { tags } : {}) },
+  });
+  const rawList = Array.isArray(res?.products)
+    ? res.products
+    : Array.isArray(res?.data)
+    ? res.data
+    : [];
+  const normalized = rawList.map(normalizeProduct).filter(Boolean);
+  return { ...res, products: normalized, data: normalized };
+}
+
+// Storefront: GET /api/products/all?tags=:tag&page=&limit=
+export async function getProductsByTag({ tag, page = 1, limit = 12 }) {
+  if (USE_MOCK) {
+    await mockDelay(200);
+    const active = mockProducts.filter((p) => p.status === "ACTIVE").slice(0, limit);
+    return {
+      success: true,
+      tag,
+      products: active,
+      data: active,
+      total: active.length,
+      page,
+    };
+  }
+  const res = await api.get("/products/all", {
+    params: { tags: tag, page, limit },
+  });
+  const rawList = Array.isArray(res?.products)
+    ? res.products
+    : Array.isArray(res?.data)
+    ? res.data
+    : [];
+  const normalized = rawList.map(normalizeProduct).filter(Boolean);
+  return { ...res, products: normalized, data: normalized };
+}
+
+export async function getProductById(id) {
+  if (USE_MOCK) {
+    await mockDelay(200);
+    const product = mockProducts.find((p) => p.id === id) || null;
+    if (!product) throw new Error("Product not found");
+    const images =
+      Array.isArray(product.images) && product.images.length > 0
+        ? product.images
+        : product.image
+        ? [product.image]
+        : [];
+    return {
+      data: {
+        ...product,
+        images,
+        mrp: product.mrp || Math.round(product.price * 1.25),
+        description:
+          product.description ||
+          `${product.name} — crafted for everyday quality and reliability. ${product.subtitle || ""}`,
+        highlights: product.highlights || [
+          "Premium build quality & finish",
+          "7-day quality check before dispatch",
+          "14-day hassle-free returns",
+        ],
+      },
+    };
+  }
+  const res = await api.get(`/products/${encodeURIComponent(id)}`);
+  return { data: normalizeProduct(res.product || res.data || res) };
+}
+
+export async function getPublicCoupons() {
+  if (USE_MOCK) {
+    await mockDelay(150);
+    return {
+      success: true,
+      coupons: [
+        {
+          code: "FESTIVE15",
+          title: "Flat 15% Off",
+          description: "Save 15% on orders above ₹1,499",
+        },
+      ],
+    };
+  }
+  return api.get("/public/coupons");
+}
+
+export async function getProductReviews(productId) {
+  if (USE_MOCK) {
+    await mockDelay(180);
+    return {
+      success: true,
+      summary: { averageRating: 4.8, totalReviews: 3 },
+      reviews: [
+        {
+          id: "rev-1",
+          userName: "Aarav S.",
+          rating: 5,
+          comment: "Superb quality and fast delivery. Looks even better in person.",
+          createdAt: "2026-12-10",
+        },
+        {
+          id: "rev-2",
+          userName: "Meera K.",
+          rating: 5,
+          comment: "Packaging was neat and the finish feels genuinely premium.",
+          createdAt: "2026-12-04",
+        },
+        {
+          id: "rev-3",
+          userName: "Rohan V.",
+          rating: 4,
+          comment: "Worth the price. Would definitely order again.",
+          createdAt: "2026-11-28",
+        },
+      ],
+    };
+  }
+  return api.get(`/product-reviews/public/${encodeURIComponent(productId)}`);
 }
 
 export async function getProductStats() {

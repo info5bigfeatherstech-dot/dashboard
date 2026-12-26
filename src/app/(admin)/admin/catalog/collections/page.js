@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { HelpCircle, Lock, Search, User, ShoppingBag } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import PageShell from "@/components/layout/PageShell";
 import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ const SHOWCASE_COLUMNS = [
   {
     title: "WOMEN",
     image:
-      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=480&h=280&fit=crop",
+      "",
     links: [
       "Indian Wear",
       "Western Wear",
@@ -35,7 +35,7 @@ const SHOWCASE_COLUMNS = [
   {
     title: "MEN",
     image:
-      "https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=480&h=280&fit=crop",
+      "",
     links: [
       "Topwear",
       "India & Festive",
@@ -47,7 +47,7 @@ const SHOWCASE_COLUMNS = [
   {
     title: "KIDS",
     image:
-      "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=480&h=280&fit=crop",
+      "",
     links: [
       "Boys Clothing",
       "Girls Clothing",

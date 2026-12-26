@@ -1,7 +1,7 @@
 "use client";
 
 import { Save } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { useSaveWebsiteConfig } from "@/hooks/useWebsite";
 import { useWebsiteBuilderStore } from "@/store/useWebsiteBuilderStore";

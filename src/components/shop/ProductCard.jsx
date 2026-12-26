@@ -1,33 +1,86 @@
 "use client";
 
 import Link from "next/link";
-import { Heart, ShoppingBag, Package, Star } from "lucide-react";
-import { toast } from "sonner";
+import {
+  Check,
+  Heart,
+  Minus,
+  Package,
+  Plus,
+  ShoppingBag,
+  Star,
+} from "lucide-react";
+import { toast } from "@/lib/toast";
 import { useShopStore } from "@/store/useShopStore";
+import {
+  useAddToCart,
+  useRemoveCartItem,
+  useUpdateCartItem,
+} from "@/hooks/useCart";
+import { useToggleWishlist } from "@/hooks/useWishlist";
 import { cn } from "@/lib/utils";
 
 export default function ProductCard({ product, primaryColor = "#0B245B", radius = 8 }) {
   const effectivePrimary =
     !primaryColor || primaryColor === "#2563EB" ? "#0B245B" : primaryColor;
-  const addToCart = useShopStore((s) => s.addToCart);
-  const toggleWishlist = useShopStore((s) => s.toggleWishlist);
+  const addToCartMutation = useAddToCart();
+  const updateCartItemMutation = useUpdateCartItem();
+  const removeCartItemMutation = useRemoveCartItem();
+  const toggleWishlistMutation = useToggleWishlist();
   const wishlist = useShopStore((s) => s.wishlist);
+  const cart = useShopStore((s) => s.cart);
+  const openCart = useShopStore((s) => s.openCart);
 
-  const isWishlisted = wishlist.includes(product.id);
+  const productSlug = product.slug || product.id;
+  const productId = product._id || product.id;
+  const cartItem = cart.find(
+    (item) =>
+      item.id === productId ||
+      item.productId === productId ||
+      item.productSlug === productSlug
+  );
+  const isInCart = Boolean(cartItem);
+  const isWishlisted =
+    wishlist.includes(productSlug) || wishlist.includes(product.id);
   const isOutOfStock = product.status === "OUT-OF-STOCK" || product.stock === 0;
 
   const handleAddToCart = (e) => {
     e.preventDefault();
     e.stopPropagation();
     if (isOutOfStock) return;
-    addToCart(product, 1);
-    toast.success(`${product.name} added to cart`);
+    const firstVariant =
+      Array.isArray(product.variants) && product.variants.length > 0
+        ? product.variants[0]
+        : null;
+    addToCartMutation.mutate(
+      {
+        productId: product._id || product.id,
+        productSlug: product.slug || product.id,
+        variantId: firstVariant?._id || firstVariant?.id,
+        quantity: 1,
+        product,
+      },
+      {
+        onSuccess: () => {
+          toast.success(`${product.name} added to cart`);
+        },
+      }
+    );
   };
 
   const handleToggleWishlist = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    toggleWishlist(product.id);
+    const firstVariant =
+      Array.isArray(product.variants) && product.variants.length > 0
+        ? product.variants[0]
+        : null;
+    toggleWishlistMutation.mutate({
+      productSlug,
+      variantId: firstVariant?._id || firstVariant?.id,
+      currentlyWishlisted: isWishlisted,
+      product,
+    });
     toast.success(
       isWishlisted ? "Removed from wishlist" : "Saved to wishlist"
     );
@@ -35,7 +88,12 @@ export default function ProductCard({ product, primaryColor = "#0B245B", radius 
 
   return (
     <div
-      className="group flex flex-col border border-gray-200/90 bg-white overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+      className={cn(
+        "group flex flex-col border bg-white overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg",
+        isInCart
+          ? "border-[#FF6B00] ring-2 ring-[#FF6B00]/20 shadow-md"
+          : "border-gray-200/90"
+      )}
       style={{ borderRadius: `${radius}px` }}
     >
       <Link
@@ -74,6 +132,11 @@ export default function ProductCard({ product, primaryColor = "#0B245B", radius 
           <span className="absolute left-2.5 top-2.5 rounded-full bg-gray-900/85 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
             Sold Out
           </span>
+        ) : isInCart ? (
+          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#FF6B00] px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-xs">
+            <Check className="h-3 w-3" />
+            In Cart ({cartItem.quantity})
+          </span>
         ) : (
           product.stock <= 15 && (
             <span className="absolute left-2.5 top-2.5 rounded-full bg-amber-500/95 px-2.5 py-0.5 text-[10px] font-semibold text-white">
@@ -111,24 +174,109 @@ export default function ProductCard({ product, primaryColor = "#0B245B", radius 
             ₹{Number(product.price).toLocaleString("en-IN")}
           </span>
 
-          <button
-            type="button"
-            disabled={isOutOfStock}
-            onClick={handleAddToCart}
-            className={cn(
-              "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white transition-all",
-              isOutOfStock
-                ? "bg-gray-300 cursor-not-allowed"
-                : "hover:opacity-90 active:scale-95 cursor-pointer shadow-xs"
-            )}
-            style={{
-              backgroundColor: isOutOfStock ? undefined : effectivePrimary,
-              borderRadius: `${Math.min(radius, 8)}px`,
-            }}
-          >
-            <ShoppingBag className="h-3.5 w-3.5" />
-            {isOutOfStock ? "Sold Out" : "Add to Cart"}
-          </button>
+          {isInCart && !isOutOfStock ? (
+            <div
+              className="inline-flex items-center overflow-hidden text-white shadow-xs"
+              style={{
+                backgroundColor: "#FF6B00",
+                borderRadius: `${Math.min(radius, 8)}px`,
+              }}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+            >
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const firstVariant =
+                    Array.isArray(product.variants) &&
+                    product.variants.length > 0
+                      ? product.variants[0]
+                      : null;
+                  const pid = cartItem.productId || productId;
+                  const vid =
+                    cartItem.variantId ||
+                    firstVariant?._id ||
+                    firstVariant?.id;
+                  if (cartItem.quantity <= 1) {
+                    removeCartItemMutation.mutate({
+                      productId: pid,
+                      variantId: vid,
+                    });
+                    toast.success(`${product.name} removed from cart`);
+                  } else {
+                    updateCartItemMutation.mutate({
+                      productId: pid,
+                      variantId: vid,
+                      quantity: cartItem.quantity - 1,
+                    });
+                  }
+                }}
+                className="flex h-7 w-7 items-center justify-center hover:bg-black/15 transition-colors cursor-pointer"
+                aria-label="Decrease quantity"
+              >
+                <Minus className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  openCart();
+                }}
+                className="px-2 text-xs font-bold tabular-nums cursor-pointer"
+                title="View in cart"
+              >
+                {cartItem.quantity}
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const firstVariant =
+                    Array.isArray(product.variants) &&
+                    product.variants.length > 0
+                      ? product.variants[0]
+                      : null;
+                  updateCartItemMutation.mutate({
+                    productId: cartItem.productId || productId,
+                    variantId:
+                      cartItem.variantId ||
+                      firstVariant?._id ||
+                      firstVariant?.id,
+                    quantity: cartItem.quantity + 1,
+                  });
+                }}
+                className="flex h-7 w-7 items-center justify-center hover:bg-black/15 transition-colors cursor-pointer"
+                aria-label="Increase quantity"
+              >
+                <Plus className="h-3 w-3" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={isOutOfStock}
+              onClick={handleAddToCart}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white transition-all",
+                isOutOfStock
+                  ? "bg-gray-300 cursor-not-allowed"
+                  : "hover:opacity-90 active:scale-95 cursor-pointer shadow-xs"
+              )}
+              style={{
+                backgroundColor: isOutOfStock ? undefined : effectivePrimary,
+                borderRadius: `${Math.min(radius, 8)}px`,
+              }}
+            >
+              <ShoppingBag className="h-3.5 w-3.5" />
+              {isOutOfStock ? "Sold Out" : "Add to Cart"}
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -15,48 +15,95 @@ import {
   Watch,
   Footprints,
 } from "lucide-react";
-import { PRODUCTS_DATA } from "@/mock/products";
+import { useProductsByCategory } from "@/hooks/useProducts";
+import { useCategories } from "@/hooks/useCategories";
 import ProductCard from "@/components/shop/ProductCard";
 import BrandLogo from "@/components/shop/BrandLogo";
 import { useWebsiteBuilderStore } from "@/store/useWebsiteBuilderStore";
 
 const CATEGORY_CARDS = [
-  {
-    name: "Apparel",
-    count: "42+ Items",
-    icon: Shirt,
-    image:
-      "https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=500&h=500&fit=crop",
-  },
-  {
-    name: "Home & Living",
-    count: "28+ Items",
-    icon: Home,
-    image:
-      "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=500&h=500&fit=crop",
-  },
-  {
-    name: "Electronics",
-    count: "19+ Items",
-    icon: Headphones,
-    image:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&h=500&fit=crop",
-  },
-  {
-    name: "Accessories",
-    count: "34+ Items",
-    icon: Watch,
-    image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&h=500&fit=crop",
-  },
-  {
-    name: "Footwear",
-    count: "16+ Items",
-    icon: Footprints,
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=500&fit=crop",
-  },
+  { name: "Apparel", count: "42+ Items", icon: Shirt, image: "" },
+  { name: "Home & Living", count: "28+ Items", icon: Home, image: "" },
+  { name: "Electronics", count: "19+ Items", icon: Headphones, image: "" },
+  { name: "Accessories", count: "34+ Items", icon: Watch, image: "" },
+  { name: "Footwear", count: "16+ Items", icon: Footprints, image: "" },
 ];
+
+function CategoryProductSection({
+  slug,
+  eyebrow,
+  title,
+  subtitle,
+  primaryColor,
+  radius,
+  bgClass = "",
+  limit = 8,
+}) {
+  const { data, isLoading } = useProductsByCategory({
+    slug,
+    page: 1,
+    limit,
+  });
+
+  const products = Array.isArray(data?.products)
+    ? data.products
+    : Array.isArray(data?.data)
+    ? data.data
+    : [];
+
+  return (
+    <section className={`border-t border-gray-100 ${bgClass}`}>
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
+          <div>
+            <p
+              className="text-xs font-semibold uppercase tracking-wider"
+              style={{ color: primaryColor }}
+            >
+              {eyebrow}
+            </p>
+            <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+              {title}
+            </h2>
+            {subtitle && (
+              <p className="mt-1 text-sm text-gray-500">{subtitle}</p>
+            )}
+          </div>
+          <Link
+            href={`/shop?category=${encodeURIComponent(slug)}`}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
+            style={{ color: primaryColor }}
+          >
+            View All {title}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        {isLoading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            {Array.from({ length: Math.min(limit, 4) }).map((_, i) => (
+              <div
+                key={i}
+                className="h-72 animate-pulse rounded-lg border border-gray-200 bg-gray-100"
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            {products.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                primaryColor={primaryColor}
+                radius={radius}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
 
 export default function StorefrontHomePage() {
   const theme = useWebsiteBuilderStore((s) => s.config.theme);
@@ -73,39 +120,21 @@ export default function StorefrontHomePage() {
       ? "DigiVentureX"
       : theme.brandName;
 
-  const bestsellers = PRODUCTS_DATA.filter((p) => p.status === "ACTIVE").slice(
-    0,
-    8
-  );
-  const newArrivals = PRODUCTS_DATA.filter((p) => p.status === "ACTIVE")
-    .slice(-4)
-    .reverse();
-  const under599 = PRODUCTS_DATA.filter(
-    (p) => p.status === "ACTIVE" && p.price <= 599
-  ).slice(0, 4);
-  const electronicsPicks = PRODUCTS_DATA.filter(
-    (p) => p.status === "ACTIVE" && p.category === "Electronics"
-  ).slice(0, 4);
-  const homeLifestylePicks = PRODUCTS_DATA.filter(
-    (p) =>
-      p.status === "ACTIVE" &&
-      (p.category === "Home & Living" || p.category === "Accessories")
-  ).slice(0, 4);
+  const { data: categoriesRes } = useCategories();
+  const apiCategories = Array.isArray(categoriesRes?.categories)
+    ? categoriesRes.categories
+    : CATEGORY_CARDS;
 
   return (
     <div className="bg-white">
       {/* Contained Editorial Hero */}
       <section className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6 lg:px-8">
         <div
-          className="relative overflow-hidden bg-gray-900 text-white"
+          className="relative overflow-hidden bg-gradient-to-br from-[#0B245B] via-[#102F73] to-[#081A42] text-white"
           style={{ borderRadius: `${Math.max(radius, 12)}px` }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600&h=900&fit=crop"
-            alt="Curated lifestyle storefront"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
+          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[#FF6B00]/20 blur-2xl" />
+          <div className="pointer-events-none absolute -left-16 -bottom-24 h-64 w-64 rounded-full bg-sky-400/15 blur-2xl" />
 
           <div className="relative px-6 py-16 sm:px-12 sm:py-24 lg:px-16 lg:py-28">
             <div className="max-w-2xl space-y-6">
@@ -231,28 +260,39 @@ export default function StorefrontHomePage() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {CATEGORY_CARDS.map((cat) => {
-            const Icon = cat.icon;
+          {apiCategories.slice(0, 10).map((cat) => {
+            const matchedFallback = CATEGORY_CARDS.find(
+              (c) => c.name.toLowerCase() === cat.name?.toLowerCase()
+            );
+            const Icon = matchedFallback?.icon || Sparkles;
+            const imgSrc =
+              typeof cat.image === "string"
+                ? cat.image
+                : cat.cardImage?.url || cat.image?.url || "";
             return (
               <Link
-                key={cat.name}
-                href={`/shop?category=${encodeURIComponent(cat.name)}`}
-                className="group relative aspect-[4/5] overflow-hidden border border-gray-200 bg-gray-900 shadow-xs transition-transform duration-300 hover:-translate-y-1"
+                key={cat._id || cat.name}
+                href={`/shop?category=${encodeURIComponent(cat.slug || cat.name)}`}
+                className="group relative aspect-[4/3] overflow-hidden border border-gray-200 bg-gradient-to-br from-[#0B245B] to-[#133A8A] shadow-xs transition-transform duration-300 hover:-translate-y-1"
                 style={{ borderRadius: `${radius}px` }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={cat.image}
-                  alt={cat.name}
-                  className="h-full w-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                {imgSrc && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={imgSrc}
+                    alt={cat.name}
+                    className="h-full w-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-110"
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-4 text-white">
                   <div className="mb-1.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/20 backdrop-blur-xs">
                     <Icon className="h-3.5 w-3.5" />
                   </div>
                   <p className="text-sm font-bold">{cat.name}</p>
-                  <p className="text-[11px] text-white/75">{cat.count}</p>
+                  <p className="text-[11px] text-white/75">
+                    {cat.count || "Explore"}
+                  </p>
                 </div>
               </Link>
             );
@@ -260,165 +300,51 @@ export default function StorefrontHomePage() {
         </div>
       </section>
 
-      {/* Bestsellers */}
-      <section className="border-t border-gray-100 bg-gray-50/40">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
-            <div>
-              <p
-                className="text-xs font-semibold uppercase tracking-wider"
-                style={{ color: primaryColor }}
-              >
-                Curated Selection
-              </p>
-              <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-                Customer Bestsellers
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                Our most-loved pieces, restocked weekly.
-              </p>
-            </div>
-            <Link
-              href="/shop"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
-              style={{ color: primaryColor }}
-            >
-              View All Products
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+      {/* Section 1: Home & Kitchen */}
+      <CategoryProductSection
+        slug="home-and-kitchen"
+        eyebrow="Curated Selection"
+        title="Home & Kitchen"
+        subtitle="Everyday home essentials and kitchen favorites."
+        primaryColor={primaryColor}
+        radius={radius}
+        bgClass="bg-gray-50/40"
+        limit={8}
+      />
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-            {bestsellers.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                primaryColor={primaryColor}
-                radius={radius}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Section 2: Smart Life Gadgets */}
+      <CategoryProductSection
+        slug="smart-life-gadgets"
+        eyebrow="Tech & Audio"
+        title="Smart Life Gadgets"
+        subtitle="Trending smart accessories and daily tech upgrades."
+        primaryColor={primaryColor}
+        radius={radius}
+        limit={4}
+      />
 
-      {/* New Arrivals */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
-          <div>
-            <p
-              className="text-xs font-semibold uppercase tracking-wider"
-              style={{ color: primaryColor }}
-            >
-              Fresh Drops
-            </p>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-              New Arrivals
-            </h2>
-            <p className="mt-1 text-sm text-gray-500">
-              Just landed in our store — explore the latest styles and essentials.
-            </p>
-          </div>
-          <Link
-            href="/shop"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
-            style={{ color: primaryColor }}
-          >
-            Shop New Arrivals
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
+      {/* Section 3: Beauty & Personal Care */}
+      <CategoryProductSection
+        slug="beauty-and-personal-care"
+        eyebrow="Self-Care Picks"
+        title="Beauty & Personal Care"
+        subtitle="Top grooming, skincare, and personal care essentials."
+        primaryColor={primaryColor}
+        radius={radius}
+        bgClass="bg-[#FAF6F0]/55"
+        limit={8}
+      />
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-          {newArrivals.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              primaryColor={primaryColor}
-              radius={radius}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* Products Under ₹599 */}
-      <section className="border-t border-gray-100 bg-[#FAF6F0]/55">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
-            <div>
-              <p
-                className="text-xs font-semibold uppercase tracking-wider"
-                style={{ color: primaryColor }}
-              >
-                Pocket-Friendly Picks
-              </p>
-              <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-                Products Under ₹599
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                Everyday essentials and thoughtful gifts without stretching your budget.
-              </p>
-            </div>
-            <Link
-              href="/shop?maxPrice=599"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
-              style={{ color: primaryColor }}
-            >
-              View All Under ₹599
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-            {under599.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                primaryColor={primaryColor}
-                radius={radius}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Trending in Electronics */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
-          <div>
-            <p
-              className="text-xs font-semibold uppercase tracking-wider"
-              style={{ color: primaryColor }}
-            >
-              Tech &amp; Audio
-            </p>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-              Trending in Electronics
-            </h2>
-            <p className="mt-1 text-sm text-gray-500">
-              Top-rated gadgets, audio gear, and everyday desk upgrades.
-            </p>
-          </div>
-          <Link
-            href="/shop?category=Electronics"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
-            style={{ color: primaryColor }}
-          >
-            Shop Electronics
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-          {electronicsPicks.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              primaryColor={primaryColor}
-              radius={radius}
-            />
-          ))}
-        </div>
-      </section>
+      {/* Section 4: Baby Items */}
+      <CategoryProductSection
+        slug="baby-items"
+        eyebrow="Kids & Family"
+        title="Baby & Kids Favorites"
+        subtitle="Safe, playful, and practical picks for little ones."
+        primaryColor={primaryColor}
+        radius={radius}
+        limit={4}
+      />
 
       {/* Promo Campaign Banner */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
@@ -458,46 +384,17 @@ export default function StorefrontHomePage() {
         </div>
       </section>
 
-      {/* Home & Lifestyle Picks */}
-      <section className="border-t border-gray-100 bg-gray-50/40">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
-            <div>
-              <p
-                className="text-xs font-semibold uppercase tracking-wider"
-                style={{ color: primaryColor }}
-              >
-                Curated Living
-              </p>
-              <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-                Home &amp; Lifestyle Favorites
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                Warm accents, handcrafted ceramics, and carry-all essentials.
-              </p>
-            </div>
-            <Link
-              href="/shop?category=Home%20%26%20Living"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
-              style={{ color: primaryColor }}
-            >
-              Explore Home &amp; Living
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-            {homeLifestylePicks.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                primaryColor={primaryColor}
-                radius={radius}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Section 5: Car Accessories */}
+      <CategoryProductSection
+        slug="car-accessories"
+        eyebrow="On The Road"
+        title="Car Accessories"
+        subtitle="Smart travel gear, chargers, and vehicle organizers."
+        primaryColor={primaryColor}
+        radius={radius}
+        bgClass="bg-gray-50/40"
+        limit={4}
+      />
 
       {/* Footer */}
       <footer className="border-t border-[#EAE2D6] bg-[#FAF6F0] text-gray-700 px-4 sm:px-6 lg:px-8 py-12">
@@ -551,6 +448,11 @@ export default function StorefrontHomePage() {
               <li>
                 <Link href="/checkout" className="hover:text-gray-900 transition-colors">
                   Checkout
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-gray-900 transition-colors">
+                  Contact Us
                 </Link>
               </li>
             </ul>

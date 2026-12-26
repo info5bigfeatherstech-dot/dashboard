@@ -8,6 +8,7 @@ export const useShopStore = create(
     (set, get) => ({
       cart: [],
       wishlist: [],
+      wishlistItems: [],
       orders: [],
       isCartOpen: false,
       profile: {
@@ -26,26 +27,53 @@ export const useShopStore = create(
 
       addToCart: (product, quantity = 1) =>
         set((state) => {
-          const existing = state.cart.find((item) => item.id === product.id);
+          if (!product || (!product._id && !product.id)) return state;
+          const pid = product._id || product.id;
+          const existing = state.cart.find(
+            (item) => item.id === pid || item.productId === pid
+          );
           if (existing) {
             return {
               cart: state.cart.map((item) =>
-                item.id === product.id
+                item.id === pid || item.productId === pid
                   ? { ...item, quantity: item.quantity + quantity }
                   : item
               ),
             };
           }
+          const resolvedPrice = Number(
+            product.price?.current ??
+              product.price?.sale ??
+              product.price?.base ??
+              (typeof product.price === "number" ? product.price : undefined) ??
+              product.variants?.[0]?.price?.current ??
+              product.variants?.[0]?.price?.sale ??
+              product.variants?.[0]?.price?.base ??
+              0
+          );
           return {
             cart: [
               ...state.cart,
               {
-                id: product.id,
-                name: product.name,
+                id: pid,
+                productId: pid,
+                productSlug: product.slug || product.id,
+                variantId:
+                  product.variantId ||
+                  product.variants?.[0]?._id ||
+                  product.variants?.[0]?.id,
+                name: product.name || product.title || "Product",
                 subtitle: product.subtitle || "",
-                price: product.price,
-                image: product.image || "",
-                category: product.category || "",
+                price: Number.isFinite(resolvedPrice) ? resolvedPrice : 0,
+                image:
+                  product.image ||
+                  product.variants?.[0]?.images?.[0]?.url ||
+                  product.seo?.og_image ||
+                  "",
+                category:
+                  typeof product.category === "object"
+                    ? product.category?.name || ""
+                    : product.category || "",
                 quantity,
               },
             ],
@@ -72,14 +100,24 @@ export const useShopStore = create(
         }),
 
       clearCart: () => set({ cart: [] }),
+      setCart: (cart) => set({ cart: Array.isArray(cart) ? cart : [] }),
 
-      toggleWishlist: (productId) =>
+      toggleWishlist: (productOrId) =>
         set((state) => {
-          const exists = state.wishlist.includes(productId);
+          const isObj = typeof productOrId === "object" && productOrId !== null;
+          const id = isObj
+            ? productOrId.slug || productOrId.id
+            : productOrId;
+          const exists = state.wishlist.includes(id);
           return {
             wishlist: exists
-              ? state.wishlist.filter((id) => id !== productId)
-              : [...state.wishlist, productId],
+              ? state.wishlist.filter((x) => x !== id)
+              : [...state.wishlist, id],
+            wishlistItems: exists
+              ? state.wishlistItems.filter((p) => (p.slug || p.id) !== id)
+              : isObj
+              ? [...state.wishlistItems, productOrId]
+              : state.wishlistItems,
           };
         }),
 
@@ -124,6 +162,7 @@ export const useShopStore = create(
       partialize: (state) => ({
         cart: state.cart,
         wishlist: state.wishlist,
+        wishlistItems: state.wishlistItems,
         orders: state.orders,
         profile: state.profile,
       }),
