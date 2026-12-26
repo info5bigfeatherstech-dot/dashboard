@@ -55,9 +55,6 @@ function ShopCatalogContent() {
     category: selectedCategory,
     search: debouncedSearch,
     maxPrice: maxPriceParam,
-    priceRange,
-    inStockOnly,
-    sortBy,
   });
   const { data: categoriesRes } = useCategories();
 
