@@ -36,3 +36,52 @@ export function useCategoryBySlug(slug) {
     enabled: Boolean(slug),
   });
 }
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  getAdminCategories,
+  createAdminCategory,
+  updateAdminCategory,
+  deleteAdminCategory,
+  toggleAdminCategoryVisibility,
+} from "@/services/categories.service";
+
+export function useAdminCategories() {
+  return useQuery({
+    queryKey: ["admin-categories"],
+    queryFn: getAdminCategories,
+  });
+}
+
+export function useCreateAdminCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: createAdminCategory,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-categories"] }),
+  });
+}
+
+export function useUpdateAdminCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, formData }) => updateAdminCategory(id, formData),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-categories"] }),
+  });
+}
+
+export function useDeleteAdminCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: deleteAdminCategory,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-categories"] }),
+  });
+}
+
+export function useToggleAdminCategoryVisibility() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, isHidden }) =>
+      toggleAdminCategoryVisibility(id, isHidden),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-categories"] }),
+  });
+}

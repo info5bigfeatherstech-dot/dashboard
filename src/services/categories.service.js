@@ -102,3 +102,37 @@ export async function getCategoryBySlug(slug) {
   });
   return { success: true, category: res.category || null };
 }
+
+// ── Admin Categories APIs (for /admin/catalog/collections) ─────────────────
+const ADMIN_CFG = { authContext: "admin" };
+
+export async function getAdminCategories() {
+  return api.get("/categories/admin/categories", ADMIN_CFG);
+}
+
+export async function createAdminCategory(formData) {
+  return api.post("/categories/admin/categories", formData, ADMIN_CFG);
+}
+
+export async function updateAdminCategory(id, formData) {
+  return api.put(
+    `/categories/admin/categories/${encodeURIComponent(String(id))}`,
+    formData,
+    ADMIN_CFG
+  );
+}
+
+export async function deleteAdminCategory(id) {
+  return api.delete(
+    `/categories/admin/categories/${encodeURIComponent(String(id))}`,
+    ADMIN_CFG
+  );
+}
+
+export async function toggleAdminCategoryVisibility(id, isHidden) {
+  return api.patch(
+    `/categories/admin/categories/${encodeURIComponent(String(id))}/toggle-visibility`,
+    { isHidden },
+    ADMIN_CFG
+  );
+}
