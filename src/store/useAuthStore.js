@@ -20,14 +20,21 @@ export const useAuthStore = create(
 
       setHasHydrated: (state) => set({ _hasHydrated: state }),
 
-      login: ({ user, token }) => {
-        if (token) setAccessToken(AUTH_CONTEXT_ADMIN, token);
+      login: ({ user, accessToken, token }) => {
+        const resolvedToken = accessToken || token || null;
+        if (resolvedToken) setAccessToken(AUTH_CONTEXT_ADMIN, resolvedToken);
         set({
           user,
-          token,
-          isAuthenticated: true,
+          token: resolvedToken,
+          isAuthenticated: Boolean(user),
         });
       },
+
+      setUser: (user) =>
+        set((state) => ({
+          user,
+          isAuthenticated: Boolean(user || state.token),
+        })),
 
       logout: () => {
         clearAccessToken(AUTH_CONTEXT_ADMIN);
@@ -59,3 +66,9 @@ export const useAuthStore = create(
     }
   )
 );
+
+if (typeof window !== "undefined") {
+  window.addEventListener("auth:logout:admin", () => {
+    useAuthStore.getState().logout();
+  });
+}

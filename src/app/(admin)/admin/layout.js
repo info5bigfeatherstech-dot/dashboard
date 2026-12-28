@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
+import { isValidAdminRole, logoutAdmin } from "@/services/auth.service";
 
 export default function AdminLayout({ children }) {
   const router = useRouter();
@@ -24,12 +25,15 @@ export default function AdminLayout({ children }) {
   const logout = useAuthStore((s) => s.logout);
 
   useEffect(() => {
-    if (hasHydrated && !isAuthenticated) {
+    if (!hasHydrated) return;
+    if (!isAuthenticated || (user && !isValidAdminRole(user.role))) {
+      if (isAuthenticated) logout();
       router.replace("/admin/login");
     }
-  }, [hasHydrated, isAuthenticated, router]);
+  }, [hasHydrated, isAuthenticated, user, logout, router]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await logoutAdmin().catch(() => {});
     logout();
     toast.success("Signed out of Admin");
     router.replace("/admin/login");
