@@ -139,16 +139,6 @@ export default function AdminLoginPage() {
               {isLoading ? "Signing in..." : "Sign in to Admin"}
             </Button>
           </form>
-
-          <div className="rounded-lg border border-border bg-page px-3.5 py-2.5 text-xs text-muted-foreground space-y-1">
-            <p className="font-medium text-foreground">Demo Admin Credentials</p>
-            <p>
-              Email: <code className="text-foreground">admin@verveandco.in</code>
-            </p>
-            <p>
-              Password: <code className="text-foreground">verve@2026</code>
-            </p>
-          </div>
         </div>
       </div>
     </div>

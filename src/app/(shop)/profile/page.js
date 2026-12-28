@@ -57,6 +57,13 @@ function ProfileDashboardContent() {
     ACCOUNT_TABS.some((t) => t.id === initialTab) ? initialTab : "profile"
   );
 
+  useEffect(() => {
+    const tabParam = searchParams.get("tab");
+    if (tabParam && ACCOUNT_TABS.some((t) => t.id === tabParam)) {
+      setActiveTab(tabParam);
+    }
+  }, [searchParams]);
+
   const profile = useShopStore((s) => s.profile);
   const storeOrders = useShopStore((s) => s.orders);
   const cart = useShopStore((s) => s.cart);

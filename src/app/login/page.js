@@ -445,11 +445,12 @@ function CustomerLoginContent() {
 
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium">
-                    Email Address (Optional)
+                    Email Address *
                   </Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <Input
+                      required
                       type="email"
                       value={form.email}
                       onChange={(e) =>

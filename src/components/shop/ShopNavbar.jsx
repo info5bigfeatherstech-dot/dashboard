@@ -2,19 +2,34 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Heart,
+  LogOut,
+  MapPin,
   Menu,
+  PackageCheck,
   Search,
   ShoppingBag,
+  ShoppingCart,
   Store,
   User,
   X,
 } from "lucide-react";
+import toast from "@/lib/toast";
 import { useWebsiteBuilderStore } from "@/store/useWebsiteBuilderStore";
 import { useShopStore } from "@/store/useShopStore";
 import { useCustomerAuthStore } from "@/store/useCustomerAuthStore";
+import { useCustomerLogout } from "@/hooks/useCustomerAuth";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import CartDrawer from "@/components/shop/CartDrawer";
 import SearchModal from "@/components/shop/SearchModal";
 import BrandLogo from "@/components/shop/BrandLogo";
@@ -22,6 +37,7 @@ import { cn } from "@/lib/utils";
 
 export default function ShopNavbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -45,6 +61,8 @@ export default function ShopNavbar() {
   const wishlist = useShopStore((s) => s.wishlist);
   const openCart = useShopStore((s) => s.openCart);
   const isCustomerLoggedIn = useCustomerAuthStore((s) => s.isAuthenticated);
+  const customerUser = useCustomerAuthStore((s) => s.user);
+  const customerLogout = useCustomerLogout();
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = wishlist.length;
@@ -196,14 +214,84 @@ export default function ShopNavbar() {
             </button>
 
             {isCustomerLoggedIn ? (
-              <Link
-                href="/profile"
-                className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
-                aria-label="Profile"
-                title="My Account"
-              >
-                <User className="h-[1.125rem] w-[1.125rem]" />
-              </Link>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors cursor-pointer outline-none"
+                  aria-label="Profile menu"
+                  title="My Account"
+                >
+                  <User className="h-[1.125rem] w-[1.125rem]" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  sideOffset={8}
+                  className="w-56 bg-white p-1.5 shadow-lg border border-gray-200 rounded-xl"
+                >
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel className="px-2.5 py-2">
+                      <p className="text-xs font-bold text-gray-900 truncate">
+                        {customerUser?.name || "My Account"}
+                      </p>
+                      {customerUser?.email && (
+                        <p className="text-[0.6875rem] font-normal text-gray-500 truncate">
+                          {customerUser.email}
+                        </p>
+                      )}
+                    </DropdownMenuLabel>
+                  </DropdownMenuGroup>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => router.push("/profile?tab=profile")}
+                    className="flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg"
+                  >
+                    <User className="h-3.5 w-3.5 text-gray-500" />
+                    Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => router.push("/profile?tab=addresses")}
+                    className="flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg"
+                  >
+                    <MapPin className="h-3.5 w-3.5 text-gray-500" />
+                    Addresses
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => router.push("/profile?tab=orders")}
+                    className="flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg"
+                  >
+                    <PackageCheck className="h-3.5 w-3.5 text-gray-500" />
+                    Order History
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => router.push("/profile?tab=wishlist")}
+                    className="flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg"
+                  >
+                    <Heart className="h-3.5 w-3.5 text-gray-500" />
+                    Wishlist
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => router.push("/profile?tab=cart")}
+                    className="flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg"
+                  >
+                    <ShoppingCart className="h-3.5 w-3.5 text-gray-500" />
+                    Cart
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => {
+                      customerLogout.mutate(undefined, {
+                        onSettled: () => {
+                          toast.success("Logged out");
+                          router.push("/login?redirect=/profile");
+                        },
+                      });
+                    }}
+                    className="flex items-center gap-2.5 px-2.5 py-2 text-xs font-semibold text-red-600 focus:text-red-600 cursor-pointer rounded-lg"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
               <Link
                 href="/login"
