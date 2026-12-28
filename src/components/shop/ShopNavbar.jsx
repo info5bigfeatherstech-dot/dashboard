@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  ChevronDown,
   Heart,
   LogOut,
   MapPin,
@@ -21,6 +22,7 @@ import { useWebsiteBuilderStore } from "@/store/useWebsiteBuilderStore";
 import { useShopStore } from "@/store/useShopStore";
 import { useCustomerAuthStore } from "@/store/useCustomerAuthStore";
 import { useCustomerLogout } from "@/hooks/useCustomerAuth";
+import { useCategories } from "@/hooks/useCategories";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -63,6 +65,9 @@ export default function ShopNavbar() {
   const isCustomerLoggedIn = useCustomerAuthStore((s) => s.isAuthenticated);
   const customerUser = useCustomerAuthStore((s) => s.user);
   const customerLogout = useCustomerLogout();
+  const { data: categoriesRes } = useCategories();
+  const navCategories =
+    categoriesRes?.categories || categoriesRes?.data || [];
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = wishlist.length;
@@ -140,6 +145,65 @@ export default function ShopNavbar() {
                   link.href === "/"
                     ? pathname === "/"
                     : pathname.startsWith(link.href);
+                const isShopLink =
+                  link.href === "/shop" ||
+                  String(link.label || "").toLowerCase() === "shop";
+
+                if (isShopLink) {
+                  return (
+                    <div
+                      key={`${link.href}-${idx}`}
+                      className="relative group/shop"
+                    >
+                      <Link
+                        href={link.href || "/shop"}
+                        className={cn(
+                          "group relative inline-flex items-center gap-1 py-1.5 text-sm font-medium transition-colors whitespace-nowrap",
+                          active
+                            ? "text-gray-900 font-semibold"
+                            : "text-gray-500 hover:text-gray-900"
+                        )}
+                        style={active ? { color: primaryColor } : undefined}
+                      >
+                        {link.label}
+                        <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover/shop:rotate-180" />
+                        <span
+                          className={cn(
+                            "absolute bottom-0 left-0 h-0.5 rounded-full transition-all duration-200",
+                            active ? "w-full" : "w-0 group-hover:w-full"
+                          )}
+                          style={{
+                            backgroundColor: active ? primaryColor : "#FF6B00",
+                          }}
+                        />
+                      </Link>
+
+                      <div className="invisible opacity-0 translate-y-1 group-hover/shop:visible group-hover/shop:opacity-100 group-hover/shop:translate-y-0 transition-all duration-150 absolute left-0 top-full pt-2 z-50">
+                        <div className="w-56 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg">
+                          <Link
+                            href="/shop"
+                            className="block rounded-lg px-3 py-2 text-xs font-semibold text-gray-900 hover:bg-gray-100 transition-colors"
+                          >
+                            All Products
+                          </Link>
+                          {navCategories.map((cat) => {
+                            const slug = cat.slug || cat._id || cat.name;
+                            return (
+                              <Link
+                                key={cat._id || slug}
+                                href={`/shop?category=${encodeURIComponent(slug)}`}
+                                className="block rounded-lg px-3 py-2 text-xs text-gray-700 hover:bg-gray-100 hover:text-gray-900 capitalize transition-colors truncate"
+                              >
+                                {cat.name}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
                 return (
                   <Link
                     key={`${link.href}-${idx}`}

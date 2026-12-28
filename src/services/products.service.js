@@ -328,3 +328,189 @@ export async function updateProduct(id, payload) {
   }
   return api.patch(`/products/${id}`, payload);
 }
+
+
+// ── Admin Products APIs (mirrors D:\owb-fe-new\offer) ──────────────────────
+const ADMIN_CFG = { authContext: "admin" };
+
+export async function getAdminProducts({
+  page = 1,
+  limit = 15,
+  search = "",
+  tags = "",
+  includeTagCounts = false,
+  status = "all",
+  category = "all",
+  from,
+  to,
+} = {}) {
+  const trimmedSearch = typeof search === "string" ? search.trim() : "";
+  const trimmedTags = typeof tags === "string" ? tags.trim() : "";
+  const endpoint =
+    status === "active" ? "/admin/products/active" : "/admin/products/all";
+
+  const res = await api.get(endpoint, {
+    params: {
+      page,
+      limit,
+      ...(trimmedSearch ? { search: trimmedSearch } : {}),
+      ...(trimmedTags ? { tags: trimmedTags } : {}),
+      ...(includeTagCounts ? { includeTagCounts: "1" } : {}),
+      ...(category && category !== "all" ? { category } : {}),
+      ...(from ? { from } : {}),
+      ...(to ? { to } : {}),
+    },
+    ...ADMIN_CFG,
+  });
+
+  if (status === "inactive" && Array.isArray(res?.products)) {
+    const filtered = res.products.filter(
+      (p) => String(p?.status || "").toLowerCase() !== "active"
+    );
+    return { ...res, products: filtered };
+  }
+
+  if (status === "archived" && Array.isArray(res?.products)) {
+    const filtered = res.products.filter(
+      (p) => String(p?.status || "").toLowerCase() === "archived"
+    );
+    return { ...res, products: filtered };
+  }
+
+  if (Array.isArray(res?.products)) {
+    const filtered = res.products.filter(
+      (p) => String(p?.status || "").toLowerCase() !== "archived"
+    );
+    return { ...res, products: filtered };
+  }
+
+  return res;
+}
+
+export async function getAdminLowStockProducts({ page = 1, limit = 20 } = {}) {
+  return api.get("/admin/products/low-stock", {
+    params: { page, limit },
+    ...ADMIN_CFG,
+  });
+}
+
+export async function getAdminActiveProductsCount() {
+  return api.get("/admin/products/active", {
+    params: { page: 1, limit: 1 },
+    ...ADMIN_CFG,
+  });
+}
+
+export async function toggleAdminProductFeatured(slug, isFeatured) {
+  return api.put(
+    `/admin/products/${encodeURIComponent(String(slug))}`,
+    { isFeatured: !isFeatured },
+    ADMIN_CFG
+  );
+}
+
+export async function changeAdminProductStatus(slug, status) {
+  return api.put(
+    `/admin/products/${encodeURIComponent(String(slug))}`,
+    { status },
+    ADMIN_CFG
+  );
+}
+
+export async function softDeleteAdminProduct(slug) {
+  return api.delete(
+    `/admin/products/${encodeURIComponent(String(slug))}`,
+    ADMIN_CFG
+  );
+}
+
+export async function createAdminProduct(formData) {
+  return api.post("/admin/products", formData, ADMIN_CFG);
+}
+
+export async function updateAdminProduct(slug, formData) {
+  return api.put(
+    `/admin/products/${encodeURIComponent(String(slug))}`,
+    formData,
+    ADMIN_CFG
+  );
+}
+
+export async function bulkUpdateAdminProductStatus({ slugs, status }) {
+  return api.patch(
+    "/admin/products/bulk-status",
+    { slugs, status },
+    ADMIN_CFG
+  );
+}
+
+export async function bulkUpdateAdminProductFlags({ slugs, flagType, value }) {
+  return api.put(
+    "/admin/products/updateFlags",
+    { slugs, flagType, value: Boolean(value) },
+    ADMIN_CFG
+  );
+}
+
+export async function previewAdminBulkCsv(csvFile) {
+  const fd = new FormData();
+  fd.append("csvFile", csvFile);
+  return api.post("/admin/products/preview-csv", fd, {
+    ...ADMIN_CFG,
+    timeout: 60000,
+  });
+}
+
+export async function importAdminBulkWithUrls(csvFile) {
+  const fd = new FormData();
+  fd.append("csvFile", csvFile);
+  fd.append("imageMode", "url");
+  return api.post("/admin/products/import-csv", fd, {
+    ...ADMIN_CFG,
+    timeout: 600000,
+  });
+}
+
+export async function importAdminBulkWithZip(csvFile, zipFile) {
+  const fd = new FormData();
+  fd.append("csvFile", csvFile);
+  fd.append("imagesZip", zipFile);
+  fd.append("imageMode", "zip");
+  return api.post("/admin/products/bulk-new-products", fd, {
+    ...ADMIN_CFG,
+    timeout: 600000,
+  });
+}
+
+export async function getAdminArchivedProducts({ page = 1, limit = 20 } = {}) {
+  return api.get("/admin/products/archived", {
+    params: { page, limit },
+    ...ADMIN_CFG,
+  });
+}
+
+export async function restoreAdminArchivedProduct(slug) {
+  return api.patch(
+    `/admin/products/restore/${encodeURIComponent(String(slug))}`,
+    {},
+    ADMIN_CFG
+  );
+}
+
+export async function hardDeleteAdminArchivedProduct(slug) {
+  return api.delete(
+    `/admin/products/hard/${encodeURIComponent(String(slug))}`,
+    ADMIN_CFG
+  );
+}
+
+export async function bulkRestoreAdminArchivedProducts(slugs) {
+  return api.patch("/admin/products/bulk-restore", { slugs }, ADMIN_CFG);
+}
+
+export async function bulkHardDeleteAdminArchivedProducts(slugs) {
+  return api.delete("/admin/products/bulk-hard-delete", {
+    data: { slugs },
+    ...ADMIN_CFG,
+  });
+}

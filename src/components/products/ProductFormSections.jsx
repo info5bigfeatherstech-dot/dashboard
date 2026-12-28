@@ -2,6 +2,7 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { useCategories } from "@/hooks/useCategories";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -45,6 +46,15 @@ export function SectionCard({ id, step, title, icon: Icon, children }) {
 }
 
 export function GeneralSection({ form, setField }) {
+  const { data: catRes } = useCategories();
+  const backendCategories = catRes?.categories || catRes?.data || [];
+  const selectedCategory =
+    backendCategories.some((c) => c._id === form.category)
+      ? form.category
+      : backendCategories[0]?._id || form.category;
+  const selectedCategoryName =
+    backendCategories.find((c) => c._id === selectedCategory)?.name ||
+    "Select category";
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -63,13 +73,13 @@ export function GeneralSection({ form, setField }) {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="pf-sku" className="text-xs font-medium">
-            SKU *
+            Product Code *
           </Label>
           <Input
             id="pf-sku"
             value={form.sku}
             onChange={(e) => setField("sku", e.target.value)}
-            placeholder="e.g. SKU-KRT-101"
+            placeholder="e.g. 9951-1"
             className="h-9 text-sm font-mono"
             required
           />
@@ -93,18 +103,24 @@ export function GeneralSection({ form, setField }) {
         <div className="space-y-1.5">
           <Label className="text-xs font-medium">Category</Label>
           <Select
-            value={form.category}
+            value={selectedCategory}
             onValueChange={(val) => setField("category", val)}
           >
             <SelectTrigger className="w-full h-9 text-sm">
-              <SelectValue />
+              <SelectValue>{selectedCategoryName}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {CATEGORIES.map((c) => (
-                <SelectItem key={c} value={c}>
-                  {c}
-                </SelectItem>
-              ))}
+              {backendCategories.length > 0
+                ? backendCategories.map((c) => (
+                    <SelectItem key={c._id} value={c._id}>
+                      {c.name}
+                    </SelectItem>
+                  ))
+                : CATEGORIES.map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
+                  ))}
             </SelectContent>
           </Select>
         </div>
@@ -413,16 +429,33 @@ export function SpecsSection({ specs, onChange }) {
         </div>
       ))}
 
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={addSpec}
-        className="gap-1.5"
-      >
-        <Plus className="h-3.5 w-3.5" />
-        Add Specification
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={addSpec}
+          className="gap-1.5"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Add Specification
+        </Button>
+      </div>
+
+      {specs.some((s) => s?.name?.trim() && s?.value?.trim()) && (
+        <div className="flex flex-wrap gap-1.5 pt-1">
+          {specs
+            .filter((s) => s?.name?.trim() && s?.value?.trim())
+            .map((s, idx) => (
+              <span
+                key={idx}
+                className="inline-flex items-center rounded-md border border-border bg-muted/50 px-2 py-0.5 text-xs text-foreground"
+              >
+                <strong className="mr-1">{s.name}:</strong> {s.value}
+              </span>
+            ))}
+        </div>
+      )}
     </div>
   );
 }

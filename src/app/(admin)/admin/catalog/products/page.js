@@ -1,183 +1,471 @@
 "use client";
 
-import { useState } from "react";
-import { Plus, Pencil, Trash2, Download } from "lucide-react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import {
+  Archive,
+  ChevronDown,
+  Download,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Search,
+  Star,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
 import { toast } from "@/lib/toast";
 import PageShell from "@/components/layout/PageShell";
 import PageHeader from "@/components/layout/PageHeader";
 import StatCard, { StatCardGrid } from "@/components/common/StatCard";
-import TableToolbar from "@/components/common/TableToolbar";
-import DataTable from "@/components/common/DataTable";
-import Pagination from "@/components/common/Pagination";
 import ProductCell from "@/components/common/ProductCell";
-import StatusBadge from "@/components/common/StatusBadge";
+import ErrorState from "@/components/common/ErrorState";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import ProductFormDialog from "@/components/products/ProductFormDialog";
 import { Button } from "@/components/ui/button";
-import { useTableState } from "@/hooks/useTableState";
+import { Input } from "@/components/ui/input";
 import {
-  useProducts,
-  useProductStats,
-  useCreateProduct,
-  useUpdateProduct,
-  useDeleteProduct,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useCategories } from "@/hooks/useCategories";
+import api from "@/services/api";
+import {
+  importAdminBulkWithUrls,
+  importAdminBulkWithZip,
+  previewAdminBulkCsv,
+} from "@/services/products.service";
+import {
+  useAdminActiveProductsCount,
+  useAdminArchivedProducts,
+  useAdminLowStockProducts,
+  useAdminProducts,
+  useBulkHardDeleteAdminArchivedProducts,
+  useBulkRestoreAdminArchivedProducts,
+  useBulkUpdateAdminProductFlags,
+  useBulkUpdateAdminProductStatus,
+  useChangeAdminProductStatus,
+  useCreateAdminProduct,
+  useHardDeleteAdminArchivedProduct,
+  useRestoreAdminArchivedProduct,
+  useSoftDeleteAdminProduct,
+  useToggleAdminProductFeatured,
+  useUpdateAdminProduct,
 } from "@/hooks/useProducts";
-import { formatCurrency, formatNumber, exportToCsv } from "@/lib/formatters";
+import { exportToCsv, formatCurrency } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 
-const FILTER_OPTIONS = [
-  {
-    key: "category",
-    label: "Category",
-    options: [
-      { label: "Apparel", value: "Apparel" },
-      { label: "Accessories", value: "Accessories" },
-      { label: "Home & Living", value: "Home & Living" },
-      { label: "Electronics", value: "Electronics" },
-      { label: "Footwear", value: "Footwear" },
-    ],
-  },
-  {
-    key: "status",
-    label: "Status",
-    options: [
-      { label: "Active", value: "ACTIVE" },
-      { label: "Out of Stock", value: "OUT-OF-STOCK" },
-      { label: "Draft", value: "DRAFT" },
-    ],
-  },
-];
-
-const SORT_OPTIONS = [
-  { label: "Name (A–Z)", value: "name_asc" },
-  { label: "Price: High to Low", value: "price_desc" },
-  { label: "Price: Low to High", value: "price_asc" },
-  { label: "Lowest Stock", value: "stock_asc" },
-];
-
-export default function ProductsPage() {
-  const table = useTableState({ limit: 10 });
-  const { data: listRes, isLoading, isError, error, refetch } = useProducts(
-    table.queryParams
+function getProductDisplayFields(p) {
+  const v0 = Array.isArray(p?.variants) && p.variants.length > 0 ? p.variants[0] : null;
+  const img =
+    p?.images?.[0]?.url ||
+    v0?.images?.[0]?.url ||
+    (typeof p?.image === "string" ? p.image : "") ||
+    "";
+  const salePrice = Number(
+    v0?.price?.sale ?? v0?.finalPrice ?? p?.minPrice ?? v0?.price?.base ?? 0
   );
-  const { data: statsRes, isLoading: statsLoading } = useProductStats();
-  const createProduct = useCreateProduct();
-  const updateProduct = useUpdateProduct();
-  const deleteProduct = useDeleteProduct();
+  const basePrice = Number(v0?.price?.base ?? p?.maxPrice ?? salePrice);
+  const stock = Number(
+    v0?.inventory?.quantity ?? p?.totalStock ?? p?.stock ?? 0
+  );
+  const sku = v0?.productCode || v0?.sku || p?.sku || p?.slug || "—";
+  const category =
+    typeof p?.category === "object" && p.category !== null
+      ? p.category.name || "General"
+      : p?.category || "General";
+
+  return {
+    img,
+    salePrice,
+    basePrice,
+    stock,
+    sku,
+    category,
+    status: String(p?.status || "active").toLowerCase(),
+  };
+}
+
+function ProductsPageContent() {
+  const searchParams = useSearchParams();
+  const [viewMode, setViewMode] = useState(() =>
+    searchParams.get("view") === "archived" ? "archived" : "all"
+  );
+
+  useEffect(() => {
+    const v = searchParams.get("view");
+    if (v === "archived") {
+      setViewMode("archived");
+      setSelectedSlugs([]);
+      setPage(1);
+    } else {
+      setViewMode((prev) => (prev === "archived" ? "all" : prev));
+    }
+  }, [searchParams]);
+  const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [datePreset, setDatePreset] = useState("none");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
+  const [appliedFrom, setAppliedFrom] = useState("");
+  const [appliedTo, setAppliedTo] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [selectedSlugs, setSelectedSlugs] = useState([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const limit = 15;
+
+  const { data: categoriesRes } = useCategories();
+  const categories = useMemo(
+    () => categoriesRes?.categories || categoriesRes?.data || [],
+    [categoriesRes]
+  );
+
+  const dateRangeParams = useMemo(() => {
+    if (datePreset === "none") return {};
+    if (datePreset === "today") {
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      const end = new Date();
+      end.setHours(23, 59, 59, 999);
+      return { from: start.toISOString(), to: end.toISOString() };
+    }
+    if (datePreset === "last7") {
+      const end = new Date();
+      const start = new Date(end.getTime() - 7 * 86400000);
+      return { from: start.toISOString(), to: end.toISOString() };
+    }
+    if (datePreset === "last30") {
+      const end = new Date();
+      const start = new Date(end.getTime() - 30 * 86400000);
+      return { from: start.toISOString(), to: end.toISOString() };
+    }
+    if (datePreset === "custom" && appliedFrom && appliedTo) {
+      const f = new Date(appliedFrom);
+      f.setHours(0, 0, 0, 0);
+      const t = new Date(appliedTo);
+      t.setHours(23, 59, 59, 999);
+      return { from: f.toISOString(), to: t.toISOString() };
+    }
+    return {};
+  }, [datePreset, appliedFrom, appliedTo]);
+
+  const {
+    data: allRes,
+    isLoading: allLoading,
+    isFetching: allFetching,
+    isError: allIsError,
+    error: allError,
+    refetch: refetchAll,
+  } = useAdminProducts({
+    page,
+    limit,
+    search,
+    includeTagCounts: true,
+    status: statusFilter,
+    category: categoryFilter,
+    ...dateRangeParams,
+  });
+
+  const {
+    data: lowStockRes,
+    isLoading: lowLoading,
+    isFetching: lowFetching,
+    isError: lowIsError,
+    error: lowError,
+    refetch: refetchLow,
+  } = useAdminLowStockProducts({ page, limit: 20 }, true);
+
+  const {
+    data: archivedRes,
+    isLoading: archivedLoading,
+    isFetching: archivedFetching,
+    isError: archivedIsError,
+    error: archivedError,
+    refetch: refetchArchived,
+  } = useAdminArchivedProducts({ page, limit: 20 }, viewMode === "archived");
+
+  const { data: activeRes, isLoading: activeLoading } =
+    useAdminActiveProductsCount();
+
+  const toggleFeatured = useToggleAdminProductFeatured();
+  const changeStatus = useChangeAdminProductStatus();
+  const bulkUpdateStatus = useBulkUpdateAdminProductStatus();
+  const bulkUpdateFlags = useBulkUpdateAdminProductFlags();
+  const softDelete = useSoftDeleteAdminProduct();
+  const restoreArchived = useRestoreAdminArchivedProduct();
+  const hardDeleteArchived = useHardDeleteAdminArchivedProduct();
+  const bulkRestoreArchived = useBulkRestoreAdminArchivedProducts();
+  const bulkHardDeleteArchived = useBulkHardDeleteAdminArchivedProducts();
+  const createProduct = useCreateAdminProduct();
+  const updateProduct = useUpdateAdminProduct();
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const rows = listRes?.data ?? [];
-  const meta = listRes?.meta ?? { total: 0, page: 1, limit: 10 };
-  const stats = statsRes?.data ?? {};
+  // Bulk Upload Dialog state
+  const [bulkUploadOpen, setBulkUploadOpen] = useState(false);
+  const [csvFile, setCsvFile] = useState(null);
+  const [zipFile, setZipFile] = useState(null);
+  const [imageMode, setImageMode] = useState("url"); // "url" | "zip"
+  const [previewData, setPreviewData] = useState(null);
+  const [bulkUploadBusy, setBulkUploadBusy] = useState(false);
+  const [importResult, setImportResult] = useState(null);
+
+  const isLowStockView = viewMode === "low-stock";
+  const isArchivedView = viewMode === "archived";
+  const activeResList = isArchivedView
+    ? archivedRes
+    : isLowStockView
+    ? lowStockRes
+    : allRes;
+  const products = useMemo(
+    () => activeResList?.products || [],
+    [activeResList]
+  );
+
+  const toggleSelectAll = () => {
+    const slugs = products.map((p) => p.slug).filter(Boolean);
+    if (slugs.length > 0 && selectedSlugs.length === slugs.length) {
+      setSelectedSlugs([]);
+    } else {
+      setSelectedSlugs(slugs);
+    }
+  };
+
+  const toggleSelectOne = (slug) => {
+    setSelectedSlugs((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
+    );
+  };
+
+  const runBulkAction = async (action) => {
+    if (!selectedSlugs.length) return;
+    if (
+      action === "archive" &&
+      !window.confirm(`Archive ${selectedSlugs.length} selected product(s)?`)
+    ) {
+      return;
+    }
+    setBulkBusy(true);
+    try {
+      if (action === "active" || action === "inactive" || action === "archived") {
+        await bulkUpdateStatus.mutateAsync({
+          slugs: selectedSlugs,
+          status: action === "inactive" ? "draft" : action,
+        });
+      } else if (action === "on-sale:true" || action === "on-sale:false") {
+        await bulkUpdateFlags.mutateAsync({
+          slugs: selectedSlugs,
+          flagType: "on-sale",
+          value: action === "on-sale:true",
+        });
+      } else if (
+        action === "today-arrival:true" ||
+        action === "today-arrival:false"
+      ) {
+        await bulkUpdateFlags.mutateAsync({
+          slugs: selectedSlugs,
+          flagType: "today-arrival",
+          value: action === "today-arrival:true",
+        });
+      } else {
+        const selectedItems = products.filter((p) =>
+          selectedSlugs.includes(p.slug)
+        );
+        await Promise.all(
+          selectedItems.map((p) => {
+            if (action === "archive") {
+              return softDelete.mutateAsync(p.slug);
+            }
+            if (action === "feature") {
+              return toggleFeatured.mutateAsync({
+                slug: p.slug,
+                isFeatured: false,
+              });
+            }
+            if (action === "unfeature") {
+              return toggleFeatured.mutateAsync({
+                slug: p.slug,
+                isFeatured: true,
+              });
+            }
+            return Promise.resolve();
+          })
+        );
+      }
+      toast.success(`Updated ${selectedSlugs.length} product(s).`);
+      setSelectedSlugs([]);
+    } catch (err) {
+      toast.error(err?.message || "Bulk action failed.");
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+  const totalProducts = Number(allRes?.totalProducts ?? allRes?.total ?? 0);
+  const totalActive = Number(activeRes?.total ?? activeRes?.products?.length ?? 0);
+  const totalLowStock = Number(
+    lowStockRes?.total ?? lowStockRes?.count ?? 0
+  );
+  const todaysDealCount = Number(
+    allRes?.todayArrivalCount ??
+      allRes?.tagCounts?.["today-arrival"] ??
+      products.filter((p) => Array.isArray(p?.tags) && p.tags.includes("today-arrival")).length
+  );
+
+  const totalPages = Number(activeResList?.totalPages ?? 1);
+  const isLoading = isArchivedView
+    ? archivedLoading
+    : isLowStockView
+    ? lowLoading
+    : allLoading;
+  const isFetching = isArchivedView
+    ? archivedFetching
+    : isLowStockView
+    ? lowFetching
+    : allFetching;
+  const isError = isArchivedView
+    ? archivedIsError
+    : isLowStockView
+    ? lowIsError
+    : allIsError;
+  const error = isArchivedView
+    ? archivedError
+    : isLowStockView
+    ? lowError
+    : allError;
+  const refetch = isArchivedView
+    ? refetchArchived
+    : isLowStockView
+    ? refetchLow
+    : refetchAll;
 
   const openCreateSheet = () => {
     setEditingProduct(null);
     setSheetOpen(true);
   };
 
-  const openEditSheet = (row) => {
-    setEditingProduct(row);
+  const openEditSheet = (product) => {
+    const d = getProductDisplayFields(product);
+    setEditingProduct({
+      ...product,
+      id: product.slug || product._id,
+      sku: d.sku,
+      category: d.category,
+      price: d.salePrice,
+      originalPrice: d.basePrice,
+      stock: d.stock,
+      image: d.img,
+      status: d.status.toUpperCase(),
+    });
     setSheetOpen(true);
   };
 
-  const handleSubmit = (formPayload) => {
-    if (!formPayload.name.trim() || !formPayload.sku.trim()) {
-      toast.error("Product name and SKU are required.");
+  const handleSubmit = async (formPayload) => {
+    if (!formPayload.name?.trim()) {
+      toast.error("Product name is required.");
       return;
     }
 
-    if (editingProduct) {
-      updateProduct.mutate(
-        { id: editingProduct.id, payload: formPayload },
-        {
-          onSuccess: () => {
-            toast.success(`Updated "${formPayload.name}".`);
-            setSheetOpen(false);
-            setEditingProduct(null);
+    const fd = new FormData();
+    fd.append("name", formPayload.name.trim());
+    fd.append("title", formPayload.name.trim());
+    if (formPayload.description) fd.append("description", formPayload.description);
+    if (formPayload.brand) fd.append("brand", formPayload.brand);
+    const resolvedCategory = formPayload.category || categories[0]?._id || "";
+    if (resolvedCategory) fd.append("category", resolvedCategory);
+    fd.append("isFeatured", String(Boolean(formPayload.isFeatured)));
+    if (formPayload.hsnCode) fd.append("hsnCode", formPayload.hsnCode);
+    if (formPayload.gstRate) fd.append("gstRate", String(formPayload.gstRate).replace("%", ""));
+    fd.append("isFragile", String(Boolean(formPayload.isFragile)));
+
+    const specs = Array.isArray(formPayload.specs)
+      ? formPayload.specs
+          .filter((s) => s?.name?.trim() && s?.value?.trim())
+          .map((s) => ({ key: s.name.trim(), value: s.value.trim() }))
+      : [];
+    fd.append("attributes", JSON.stringify(specs));
+
+    if (!editingProduct?.slug) {
+      const rawVariants =
+        Array.isArray(formPayload.variants) && formPayload.variants.length > 0
+          ? formPayload.variants
+          : [
+              {
+                name: "",
+                sku: formPayload.sku,
+                price: formPayload.price,
+                stock: formPayload.stock,
+              },
+            ];
+      const apiVariants = rawVariants.map((v, idx) => {
+        const saleVal = Number(v.price || formPayload.price || 0);
+        const baseVal = Number(formPayload.originalPrice || saleVal || 1);
+        return {
+          productCode: String(
+            v.sku || `${formPayload.sku || "1000"}-${idx + 1}`
+          )
+            .trim()
+            .toUpperCase(),
+          price: {
+            base: baseVal > 0 ? baseVal : 1,
+            sale: saleVal > 0 ? saleVal : null,
           },
-        }
-      );
-      return;
+          inventory: {
+            quantity: Number(v.stock ?? formPayload.stock ?? 0),
+            lowStockThreshold: Number(formPayload.lowStockThreshold || 5),
+            trackInventory: formPayload.trackInventory !== false,
+          },
+          attributes: v.name ? [{ key: "Variant", value: v.name }] : [],
+        };
+      });
+      fd.append("variants", JSON.stringify(apiVariants));
     }
 
-    createProduct.mutate(formPayload, {
-      onSuccess: () => {
+    try {
+      if (editingProduct?.slug) {
+        await updateProduct.mutateAsync({
+          slug: editingProduct.slug,
+          formData: fd,
+        });
+        toast.success(`Updated "${formPayload.name}".`);
+      } else {
+        await createProduct.mutateAsync(fd);
         toast.success(`Added "${formPayload.name}" to catalog.`);
-        setSheetOpen(false);
-      },
-    });
+      }
+      setSheetOpen(false);
+      setEditingProduct(null);
+    } catch (err) {
+      toast.error(err?.message || "Failed to save product.");
+    }
   };
 
-  const handleConfirmDelete = () => {
-    if (!deleteTarget) return;
-    deleteProduct.mutate(deleteTarget.id, {
-      onSuccess: () => {
-        toast.success(`Deleted "${deleteTarget.name}".`);
-        setDeleteTarget(null);
-      },
-    });
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget?.slug) return;
+    try {
+      await softDelete.mutateAsync(deleteTarget.slug);
+      toast.success(`Archived "${deleteTarget.name}".`);
+      setDeleteTarget(null);
+    } catch (err) {
+      toast.error(err?.message || "Failed to archive product.");
+    }
   };
-
-  const columns = [
-    {
-      key: "product",
-      header: "Product",
-      width: "30%",
-      render: (row) => (
-        <ProductCell image={row.image} title={row.name} subtitle={row.subtitle} />
-      ),
-    },
-    { key: "sku", header: "SKU", accessor: "sku" },
-    { key: "category", header: "Category", accessor: "category" },
-    {
-      key: "price",
-      header: "Price",
-      render: (row) => (
-        <span className="font-medium">{formatCurrency(row.price)}</span>
-      ),
-    },
-    {
-      key: "stock",
-      header: "Stock",
-      render: (row) => <span>{formatNumber(row.stock)} units</span>,
-    },
-    {
-      key: "status",
-      header: "Status",
-      render: (row) => <StatusBadge status={row.status} />,
-    },
-    {
-      key: "actions",
-      header: "Actions",
-      align: "right",
-      render: (row) => (
-        <div className="inline-flex items-center justify-end gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 text-muted-foreground hover:text-foreground"
-            onClick={() => openEditSheet(row)}
-            aria-label={`Edit ${row.name}`}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 text-muted-foreground hover:text-danger"
-            onClick={() => setDeleteTarget(row)}
-            aria-label={`Delete ${row.name}`}
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
-      ),
-    },
-  ];
 
   return (
     <PageShell>
@@ -187,7 +475,19 @@ export default function ProductsPage() {
           {
             label: "Export",
             icon: Download,
+            variant: "outline",
             onClick: () => {
+              const rows = products.map((p) => {
+                const d = getProductDisplayFields(p);
+                return {
+                  name: p.name,
+                  sku: d.sku,
+                  category: d.category,
+                  price: d.salePrice,
+                  stock: d.stock,
+                  status: d.status,
+                };
+              });
               exportToCsv("products.csv", rows, [
                 { label: "Name", key: "name" },
                 { label: "SKU", key: "sku" },
@@ -200,9 +500,21 @@ export default function ProductsPage() {
             },
           },
           {
-            label: "Add product",
+            label: "Bulk Upload",
+            icon: Upload,
+            variant: "outline",
+            onClick: () => {
+              setCsvFile(null);
+              setZipFile(null);
+              setPreviewData(null);
+              setImportResult(null);
+              setImageMode("url");
+              setBulkUploadOpen(true);
+            },
+          },
+          {
+            label: "Add Product",
             icon: Plus,
-            variant: "default",
             onClick: openCreateSheet,
           },
         ]}
@@ -210,97 +522,1010 @@ export default function ProductsPage() {
 
       <StatCardGrid>
         <StatCard
-          label="Total products"
-          value={formatNumber(stats.totalProducts ?? 148)}
-          tooltip="All products across active, draft, and out-of-stock states"
-          isLoading={statsLoading}
+          label="Total Products"
+          value={String(totalProducts)}
+          isLoading={allLoading}
         />
         <StatCard
           label="Active"
-          value={formatNumber(stats.activeProducts ?? 124)}
-          tooltip="Products currently visible and purchasable on storefront"
-          isLoading={statsLoading}
+          value={String(totalActive)}
+          isLoading={activeLoading}
         />
         <StatCard
-          label="Out of stock"
-          value={formatNumber(stats.outOfStock ?? 11)}
-          tooltip="Products with 0 inventory remaining"
-          isLoading={statsLoading}
+          label="Low Stock"
+          value={String(totalLowStock)}
+          isLoading={lowLoading}
         />
         <StatCard
-          label="Draft"
-          value={formatNumber(stats.draftProducts ?? 13)}
-          tooltip="Unpublished products saved as drafts"
-          isLoading={statsLoading}
+          label="Today's Deal"
+          value={String(todaysDealCount)}
+          isLoading={allLoading}
         />
       </StatCardGrid>
 
-      <div className="rounded-lg border border-border bg-card shadow-[0_0.0625rem_0.125rem_rgba(16,24,40,0.04)] overflow-hidden">
-        <TableToolbar
-          search={table.search}
-          onSearchChange={table.setSearch}
-          searchPlaceholder="Search by name, SKU, or category..."
-          filters={table.filters}
-          filterOptions={FILTER_OPTIONS}
-          onFilterChange={table.setFilter}
-          onResetFilters={table.resetFilters}
-          sort={table.sort}
-          sortOptions={SORT_OPTIONS}
-          onSortChange={table.setSort}
-        />
+      <div className="rounded-lg border border-border bg-card shadow-sm overflow-hidden">
+        {/* View Tabs + Filters + Search */}
+        <div className="flex flex-col gap-3 border-b border-border p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMode("all");
+                  setPage(1);
+                }}
+                className={cn(
+                  "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                  viewMode === "all"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                All Products
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMode("low-stock");
+                  setSelectedSlugs([]);
+                  setPage(1);
+                }}
+                className={cn(
+                  "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                  viewMode === "low-stock"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                Low Stock
+              </button>
+            </div>
 
-        <DataTable
-          columns={columns}
-          data={rows}
-          isLoading={isLoading}
-          isError={isError}
-          error={error}
-          onRetry={refetch}
-          renderMobileCard={(row) => (
-            <div className="space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <ProductCell image={row.image} title={row.name} subtitle={row.sku} />
-                <StatusBadge status={row.status} />
-              </div>
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>{row.category}</span>
-                <span className="font-semibold text-foreground">
-                  {formatCurrency(row.price)} • {row.stock} in stock
-                </span>
-              </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Date Filter Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium hover:bg-muted">
+                  <span>
+                    {{
+                      none: "All Dates",
+                      today: "Today",
+                      last7: "Last 7 Days",
+                      last30: "Last 30 Days",
+                      custom: "Custom Range",
+                    }[datePreset] || "All Dates"}
+                  </span>
+                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-40">
+                  {[
+                    { value: "none", label: "All Dates" },
+                    { value: "today", label: "Today" },
+                    { value: "last7", label: "Last 7 Days" },
+                    { value: "last30", label: "Last 30 Days" },
+                    { value: "custom", label: "Custom Range" },
+                  ].map((opt) => (
+                    <DropdownMenuItem
+                      key={opt.value}
+                      onClick={() => {
+                        setDatePreset(opt.value);
+                        setPage(1);
+                      }}
+                      className={cn(
+                        "text-xs",
+                        datePreset === opt.value && "bg-muted font-semibold"
+                      )}
+                    >
+                      {opt.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              {/* Status Filter Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium capitalize hover:bg-muted">
+                  <span>
+                    {statusFilter === "all" ? "All Statuses" : statusFilter}
+                  </span>
+                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-36">
+                  {[
+                    { value: "all", label: "All Statuses" },
+                    { value: "active", label: "Active" },
+                    { value: "inactive", label: "Inactive" },
+                    { value: "archived", label: "Archived" },
+                  ].map((opt) => (
+                    <DropdownMenuItem
+                      key={opt.value}
+                      onClick={() => {
+                        setStatusFilter(opt.value);
+                        setPage(1);
+                      }}
+                      className={cn(
+                        "text-xs",
+                        statusFilter === opt.value && "bg-muted font-semibold"
+                      )}
+                    >
+                      {opt.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              {/* Categories Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium capitalize hover:bg-muted max-w-[11rem] truncate">
+                  <span className="truncate">
+                    {categoryFilter === "all"
+                      ? "All Categories"
+                      : categories.find(
+                          (c) =>
+                            (c.slug || c.name) === categoryFilter
+                        )?.name || categoryFilter}
+                  </span>
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="w-48 max-h-72 overflow-y-auto"
+                >
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setCategoryFilter("all");
+                      setPage(1);
+                    }}
+                    className={cn(
+                      "text-xs",
+                      categoryFilter === "all" && "bg-muted font-semibold"
+                    )}
+                  >
+                    All Categories
+                  </DropdownMenuItem>
+                  {categories.map((cat) => {
+                    const val = cat.slug || cat.name;
+                    return (
+                      <DropdownMenuItem
+                        key={cat._id || val}
+                        onClick={() => {
+                          setCategoryFilter(val);
+                          setPage(1);
+                        }}
+                        className={cn(
+                          "text-xs capitalize",
+                          categoryFilter === val && "bg-muted font-semibold"
+                        )}
+                      >
+                        {cat.name}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+
+          {datePreset === "custom" && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                type="date"
+                value={customFrom}
+                onChange={(e) => setCustomFrom(e.target.value)}
+                className="h-8 w-36 text-xs"
+              />
+              <span className="text-xs text-muted-foreground">to</span>
+              <Input
+                type="date"
+                value={customTo}
+                onChange={(e) => setCustomTo(e.target.value)}
+                className="h-8 w-36 text-xs"
+              />
+              <Button
+                size="sm"
+                className="h-8 text-xs"
+                onClick={() => {
+                  setAppliedFrom(customFrom);
+                  setAppliedTo(customTo);
+                }}
+              >
+                Apply
+              </Button>
             </div>
           )}
-        />
 
-        <Pagination
-          page={meta.page}
-          limit={meta.limit}
-          total={meta.total}
-          onPageChange={table.setPage}
-          onLimitChange={table.setLimit}
-        />
+          {!isLowStockView && (
+            <div className="flex items-center gap-2 max-w-sm">
+              <div className="relative flex-1">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                <Input
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      setSearch(searchInput.trim());
+                      setPage(1);
+                    }
+                  }}
+                  placeholder="Search products..."
+                  className="h-8 pl-8 pr-8 text-xs"
+                />
+                {searchInput && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchInput("");
+                      setSearch("");
+                      setPage(1);
+                    }}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="h-8 text-xs"
+                onClick={() => {
+                  setSearch(searchInput.trim());
+                  setPage(1);
+                }}
+              >
+                Search
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* Bulk Actions Bar */}
+        {selectedSlugs.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-4 py-2.5 text-xs">
+            <div className="flex items-center gap-3">
+              <span className="font-semibold text-foreground">
+                {selectedSlugs.length} selected
+              </span>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  disabled={bulkBusy}
+                  className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium hover:bg-muted"
+                >
+                  Bulk actions
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-48">
+                  {isArchivedView ? (
+                    <>
+                      <DropdownMenuItem
+                        onClick={async () => {
+                          setBulkBusy(true);
+                          try {
+                            await bulkRestoreArchived.mutateAsync(selectedSlugs);
+                            toast.success(`Restored ${selectedSlugs.length} product(s).`);
+                            setSelectedSlugs([]);
+                          } catch (err) {
+                            toast.error(err?.message || "Bulk restore failed.");
+                          } finally {
+                            setBulkBusy(false);
+                          }
+                        }}
+                      >
+                        Restore Selected
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={async () => {
+                          if (
+                            !window.confirm(
+                              `Permanently delete ${selectedSlugs.length} archived product(s)? This cannot be undone.`
+                            )
+                          ) {
+                            return;
+                          }
+                          setBulkBusy(true);
+                          try {
+                            await bulkHardDeleteArchived.mutateAsync(selectedSlugs);
+                            toast.success(
+                              `Permanently deleted ${selectedSlugs.length} product(s).`
+                            );
+                            setSelectedSlugs([]);
+                          } catch (err) {
+                            toast.error(err?.message || "Bulk delete failed.");
+                          } finally {
+                            setBulkBusy(false);
+                          }
+                        }}
+                        className="text-destructive focus:text-destructive"
+                      >
+                        Delete Permanently
+                      </DropdownMenuItem>
+                    </>
+                  ) : (
+                    <>
+                      <DropdownMenuItem onClick={() => runBulkAction("active")}>
+                        Set Active
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => runBulkAction("inactive")}>
+                        Set Inactive
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => runBulkAction("archived")}>
+                        Set Archived
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => runBulkAction("on-sale:true")}>
+                        Add to On Sale
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => runBulkAction("on-sale:false")}>
+                        Remove from On Sale
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => runBulkAction("today-arrival:true")}>
+                        Add to Today&apos;s Deal
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => runBulkAction("today-arrival:false")}>
+                        Remove from Today&apos;s Deal
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => runBulkAction("feature")}>
+                        Mark Featured
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => runBulkAction("unfeature")}>
+                        Unmark Featured
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => runBulkAction("archive")}
+                        className="text-destructive focus:text-destructive"
+                      >
+                        Archive Selected
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 text-xs"
+              onClick={() => setSelectedSlugs([])}
+            >
+              Clear selection
+            </Button>
+          </div>
+        )}
+
+        {/* Table */}
+        {isError ? (
+          <ErrorState
+            title="Failed to load products"
+            message={error?.message || "Unable to fetch products."}
+            onRetry={refetch}
+          />
+        ) : isLoading ? (
+          <div className="p-4 space-y-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-12 w-full" />
+            ))}
+          </div>
+        ) : products.length === 0 ? (
+          <div className="py-12 text-center text-sm text-muted-foreground">
+            No products found.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead className="bg-muted/40 border-b border-border text-[11px] uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3 w-10">
+                    <input
+                      type="checkbox"
+                      checked={
+                        products.length > 0 &&
+                        selectedSlugs.length === products.length
+                      }
+                      onChange={toggleSelectAll}
+                    />
+                  </th>
+                  <th className="px-4 py-3">Product</th>
+                  <th className="px-4 py-3">SKU</th>
+                  <th className="px-4 py-3">Price</th>
+                  <th className="px-4 py-3">Stock</th>
+                  <th className="px-4 py-3 text-center">Featured</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border text-xs">
+                {products.map((product) => {
+                  const d = getProductDisplayFields(product);
+                  return (
+                    <tr
+                      key={product._id || product.slug}
+                      className={cn(
+                        "hover:bg-muted/30 transition-colors",
+                        selectedSlugs.includes(product.slug) && "bg-primary/5"
+                      )}
+                    >
+                      <td className="px-4 py-3">
+                        <input
+                          type="checkbox"
+                          checked={selectedSlugs.includes(product.slug)}
+                          onChange={() => toggleSelectOne(product.slug)}
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        <ProductCell
+                          image={d.img}
+                          title={product.name}
+                          subtitle={`${d.category}${product.brand ? ` • ${product.brand}` : ""}`}
+                        />
+                      </td>
+                      <td className="px-4 py-3 font-mono text-muted-foreground">
+                        {d.sku}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="font-semibold text-foreground">
+                          {formatCurrency(d.salePrice)}
+                        </span>
+                        {d.basePrice > d.salePrice && (
+                          <span className="ml-1.5 text-[11px] text-muted-foreground line-through">
+                            {formatCurrency(d.basePrice)}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={cn(
+                            "font-medium",
+                            d.stock <= 5
+                              ? "text-destructive"
+                              : "text-foreground"
+                          )}
+                        >
+                          {d.stock} units
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            toggleFeatured.mutate(
+                              {
+                                slug: product.slug,
+                                isFeatured: Boolean(product.isFeatured),
+                              },
+                              {
+                                onError: (err) =>
+                                  toast.error(err?.message || "Update failed"),
+                              }
+                            )
+                          }
+                          className={cn(
+                            "inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors",
+                            product.isFeatured
+                              ? "border-amber-300 bg-amber-50 text-amber-600"
+                              : "border-border text-muted-foreground hover:bg-muted"
+                          )}
+                          title="Toggle featured"
+                        >
+                          <Star
+                            className={cn(
+                              "h-3.5 w-3.5",
+                              product.isFeatured && "fill-current"
+                            )}
+                          />
+                        </button>
+                      </td>
+                      <td className="px-4 py-3">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger className="inline-flex h-7 items-center rounded-md border border-border bg-background px-2.5 text-[11px] font-medium capitalize hover:bg-muted">
+                            {d.status}
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="start">
+                            {["active", "draft", "archived"].map((st) => (
+                              <DropdownMenuItem
+                                key={st}
+                                onClick={() =>
+                                  changeStatus.mutate(
+                                    { slug: product.slug, status: st },
+                                    {
+                                      onSuccess: () =>
+                                        toast.success(`Status set to ${st}`),
+                                      onError: (err) =>
+                                        toast.error(
+                                          err?.message || "Status update failed"
+                                        ),
+                                    }
+                                  )
+                                }
+                                className="capitalize text-xs"
+                              >
+                                {st}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {isArchivedView ? (
+                          <div className="inline-flex items-center gap-1">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="h-7 gap-1 text-xs"
+                              onClick={() =>
+                                restoreArchived.mutate(product.slug, {
+                                  onSuccess: () =>
+                                    toast.success(`Restored "${product.name}".`),
+                                  onError: (err) =>
+                                    toast.error(
+                                      err?.message || "Failed to restore."
+                                    ),
+                                })
+                              }
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                              Restore
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                              onClick={() => {
+                                if (
+                                  window.confirm(
+                                    `Permanently delete "${product.name}"? This cannot be undone.`
+                                  )
+                                ) {
+                                  hardDeleteArchived.mutate(product.slug, {
+                                    onSuccess: () =>
+                                      toast.success(
+                                        `Permanently deleted "${product.name}".`
+                                      ),
+                                    onError: (err) =>
+                                      toast.error(
+                                        err?.message || "Failed to delete."
+                                      ),
+                                  });
+                                }
+                              }}
+                              aria-label={`Permanently delete ${product.name}`}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <div className="inline-flex items-center gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-muted-foreground hover:text-primary"
+                              onClick={() => openEditSheet(product)}
+                              aria-label={`Edit ${product.name}`}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                              onClick={() => setDeleteTarget(product)}
+                              aria-label={`Archive ${product.name}`}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs">
+            <span className="text-muted-foreground">
+              Page {page} of {totalPages}
+            </span>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-7 px-2.5 text-xs"
+                disabled={page <= 1 || isFetching}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-7 px-2.5 text-xs"
+                disabled={page >= totalPages || isFetching}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       <ProductFormDialog
+        key={`${editingProduct?.id || "new"}-${sheetOpen ? "open" : "closed"}`}
         open={sheetOpen}
         onOpenChange={(open) => {
           setSheetOpen(open);
           if (!open) setEditingProduct(null);
         }}
-        product={editingProduct}
+        editingProduct={editingProduct}
+        isSubmitting={createProduct.isPending || updateProduct.isPending}
         onSubmit={handleSubmit}
-        isSaving={createProduct.isPending || updateProduct.isPending}
       />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
-        title="Delete product"
-        description={`Are you sure you want to delete "${deleteTarget?.name}"? This action cannot be undone.`}
-        confirmLabel="Delete"
+        title="Archive Product"
+        description={`Are you sure you want to archive "${deleteTarget?.name}"?`}
+        confirmLabel="Archive"
+        variant="destructive"
+        isLoading={softDelete.isPending}
         onConfirm={handleConfirmDelete}
-        isLoading={deleteProduct.isPending}
       />
+
+      {/* Bulk Upload Dialog */}
+      <Dialog open={bulkUploadOpen} onOpenChange={setBulkUploadOpen}>
+        <DialogContent
+          className={cn(
+            "max-h-[90vh] overflow-y-auto",
+            previewData?.previewRows?.length > 0
+              ? "sm:max-w-3xl"
+              : "sm:max-w-lg"
+          )}
+        >
+          <DialogHeader>
+            <DialogTitle>Bulk Upload Products</DialogTitle>
+            <DialogDescription>
+              Upload a CSV or Excel file to preview and import products in bulk.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2 text-xs">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium">
+                1. Select CSV / Excel File *
+              </Label>
+              <Input
+                type="file"
+                accept=".csv,.xlsx,.xls"
+                onChange={(e) => {
+                  setCsvFile(e.target.files?.[0] || null);
+                  setPreviewData(null);
+                  setImportResult(null);
+                }}
+                className="text-xs"
+              />
+            </div>
+
+            {previewData && (
+              <div className="rounded-md border border-border bg-muted/40 p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-semibold text-foreground">
+                    Preview Summary
+                  </p>
+                  {previewData.invalidCount > 0 && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-7 gap-1.5 text-[11px] text-destructive border-destructive/30 hover:bg-destructive/10"
+                      onClick={async () => {
+                        if (previewData.downloadUrl) {
+                          try {
+                            const blob = await api.get(previewData.downloadUrl, {
+                              authContext: "admin",
+                              responseType: "blob",
+                            });
+                            const finalBlob =
+                              blob instanceof Blob
+                                ? blob
+                                : new Blob([blob], { type: "text/csv" });
+                            const url = URL.createObjectURL(finalBlob);
+                            const a = document.createElement("a");
+                            a.href = url;
+                            a.download = "bulk-error-report.csv";
+                            document.body.appendChild(a);
+                            a.click();
+                            a.remove();
+                            setTimeout(() => URL.revokeObjectURL(url), 3000);
+                            toast.success("Error report downloaded.");
+                          } catch (err) {
+                            toast.error(
+                              err?.message || "Failed to download error report."
+                            );
+                          }
+                          return;
+                        }
+                        const errorRows = [];
+                        for (const p of previewData.errorItems || []) {
+                          if (p.errors?.length) {
+                            errorRows.push({
+                              product: p.name || "—",
+                              rowNumber: "—",
+                              productCode: "—",
+                              errors: p.errors.join("; "),
+                            });
+                          }
+                          for (const v of p.variants || []) {
+                            if (v.errors?.length) {
+                              errorRows.push({
+                                product: p.name || "—",
+                                rowNumber: v.rowNumber ?? "—",
+                                productCode: v.productCode || "—",
+                                errors: v.errors.join("; "),
+                              });
+                            }
+                          }
+                        }
+                        exportToCsv("bulk-preview-errors.csv", errorRows, [
+                          { label: "Product", key: "product" },
+                          { label: "Row", key: "rowNumber" },
+                          { label: "Product Code", key: "productCode" },
+                          { label: "Errors", key: "errors" },
+                        ]);
+                        toast.success("Error report downloaded.");
+                      }}
+                    >
+                      <Download className="h-3 w-3" />
+                      Download Error CSV
+                    </Button>
+                  )}
+                </div>
+                <p>
+                  Total: <strong>{previewData.totalProducts}</strong> · Valid:{" "}
+                  <strong className="text-emerald-700">
+                    {previewData.validCount}
+                  </strong>{" "}
+                  · Invalid:{" "}
+                  <strong className="text-destructive">
+                    {previewData.invalidCount}
+                  </strong>
+                </p>
+                {previewData.previewRows?.length > 0 && (
+                  <div className="max-h-72 overflow-auto rounded-md border border-border bg-card">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead className="bg-muted/50 border-b border-border text-[11px] uppercase text-muted-foreground sticky top-0">
+                        <tr>
+                          <th className="px-3 py-2">Product</th>
+                          <th className="px-3 py-2">Category</th>
+                          <th className="px-3 py-2 text-center">Variants</th>
+                          <th className="px-3 py-2">Product Codes</th>
+                          <th className="px-3 py-2 text-center">Qty</th>
+                          <th className="px-3 py-2 text-center">Images</th>
+                          <th className="px-3 py-2">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        {previewData.previewRows.map((row, idx) => (
+                          <tr key={idx} className="hover:bg-muted/20">
+                            <td className="px-3 py-2 font-medium text-foreground max-w-[12rem] truncate">
+                              {row.name || "—"}
+                            </td>
+                            <td className="px-3 py-2 text-muted-foreground">
+                              {row.category || "—"}
+                            </td>
+                            <td className="px-3 py-2 text-center">
+                              {row.variantCount}
+                            </td>
+                            <td className="px-3 py-2 font-mono text-[11px] text-primary max-w-[10rem] truncate">
+                              {row.productCodes.join(", ") || "—"}
+                            </td>
+                            <td className="px-3 py-2 text-center">
+                              {row.totalQuantity}
+                            </td>
+                            <td className="px-3 py-2 text-center">
+                              {row.imageCount > 0 ? row.imageCount : "—"}
+                            </td>
+                            <td className="px-3 py-2">
+                              {row.hasErrors ? (
+                                <span className="text-destructive font-medium">
+                                  {row.errorSummary || "Validation error"}
+                                </span>
+                              ) : (
+                                <span className="text-emerald-700 font-medium">
+                                  Valid
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {previewData.importBlocked && (
+                  <p className="text-destructive font-medium">
+                    Fix invalid rows in your file before importing.
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium">2. Image Mode</Label>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={imageMode === "url" ? "default" : "outline"}
+                  onClick={() => setImageMode("url")}
+                  className="text-xs"
+                >
+                  Image URLs in Sheet
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={imageMode === "zip" ? "default" : "outline"}
+                  onClick={() => setImageMode("zip")}
+                  className="text-xs"
+                >
+                  Images ZIP File
+                </Button>
+              </div>
+            </div>
+
+            {imageMode === "zip" && (
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium">
+                  Select Images ZIP *
+                </Label>
+                <Input
+                  type="file"
+                  accept=".zip"
+                  onChange={(e) => setZipFile(e.target.files?.[0] || null)}
+                  className="text-xs"
+                />
+              </div>
+            )}
+
+            {importResult && (
+              <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-emerald-900">
+                Import complete!{" "}
+                {importResult.inserted != null && (
+                  <span>
+                    Inserted: <strong>{importResult.inserted}</strong>, Updated:{" "}
+                    <strong>{importResult.updated ?? 0}</strong>
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!csvFile || bulkUploadBusy}
+              onClick={async () => {
+                if (!csvFile) return;
+                setBulkUploadBusy(true);
+                try {
+                  const data = await previewAdminBulkCsv(csvFile);
+                  const summary = data?.summary || {};
+                  const rawProducts = data?.products || [];
+                  const invalidCount =
+                    summary.invalidProducts ??
+                    rawProducts.filter((p) => p.hasErrors).length;
+                  const validCount =
+                    summary.validProducts ??
+                    rawProducts.filter((p) => !p.hasErrors).length;
+                  const errorItems = rawProducts
+                    .filter(
+                      (p) =>
+                        p.hasErrors ||
+                        (p.errors && p.errors.length > 0) ||
+                        (p.variants || []).some((v) => v.errors?.length > 0)
+                    )
+                    .map((p) => ({
+                      name: p.name,
+                      errors: p.errors || p.productErrors || [],
+                      variants: (p.variants || []).filter(
+                        (v) => v.errors?.length > 0
+                      ),
+                    }));
+                  const previewRows = rawProducts.map((p) => {
+                    const pErrors = p.errors || p.productErrors || [];
+                    const vErrors = (p.variants || []).flatMap((v) =>
+                      (v.errors || []).map((e) => e)
+                    );
+                    const allErrs = [...pErrors, ...vErrors];
+                    return {
+                      name: p.name,
+                      category: p.category,
+                      variantCount: p.variantCount ?? p.variants?.length ?? 0,
+                      productCodes: (p.variants || [])
+                        .map((v) => v.productCode)
+                        .filter(Boolean),
+                      totalQuantity: p.totalQuantity ?? 0,
+                      imageCount:
+                        p.variants?.reduce(
+                          (s, v) => s + (v.imageCount || 0),
+                          0
+                        ) ?? (p.hasImages ? 1 : 0),
+                      hasErrors: Boolean(p.hasErrors || allErrs.length > 0),
+                      errorSummary: allErrs.join(" · "),
+                    };
+                  });
+                  setPreviewData({
+                    totalProducts: summary.totalProducts ?? rawProducts.length,
+                    validCount,
+                    invalidCount,
+                    importBlocked: Boolean(
+                      summary.importBlocked ?? invalidCount > 0
+                    ),
+                    downloadUrl: data?.downloadUrl || null,
+                    errorItems,
+                    previewRows,
+                  });
+                  toast.success("CSV preview ready");
+                } catch (err) {
+                  toast.error(err?.message || "Preview failed.");
+                } finally {
+                  setBulkUploadBusy(false);
+                }
+              }}
+            >
+              Preview CSV
+            </Button>
+            <Button
+              type="button"
+              disabled={
+                !csvFile ||
+                !previewData ||
+                bulkUploadBusy ||
+                (imageMode === "zip" && !zipFile) ||
+                previewData?.importBlocked
+              }
+              onClick={async () => {
+                if (!csvFile) return;
+                setBulkUploadBusy(true);
+                try {
+                  const res =
+                    imageMode === "zip"
+                      ? await importAdminBulkWithZip(csvFile, zipFile)
+                      : await importAdminBulkWithUrls(csvFile);
+                  setImportResult(res);
+                  toast.success("Bulk import completed!");
+                  refetchAll();
+                } catch (err) {
+                  toast.error(err?.message || "Bulk import failed.");
+                } finally {
+                  setBulkUploadBusy(false);
+                }
+              }}
+            >
+              {bulkUploadBusy ? "Uploading..." : "Start Import"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </PageShell>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense fallback={null}>
+      <ProductsPageContent />
+    </Suspense>
   );
 }

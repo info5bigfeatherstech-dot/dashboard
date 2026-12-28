@@ -30,6 +30,7 @@ export const NAVIGATION_ITEMS = [
     icon: Package,
     children: [
       { id: "products", label: "Products", href: "/admin/catalog/products" },
+      { id: "archived", label: "Archived", href: "/admin/catalog/archived" },
       { id: "collections", label: "Collections", href: "/admin/catalog/collections" },
       { id: "reviews", label: "Customer Reviews", href: "/admin/catalog/reviews" },
       { id: "wishlists", label: "Wishlists", href: "/admin/catalog/wishlists", badge: "New" },

@@ -36,7 +36,7 @@ function buildInitialState(product) {
       name: "",
       sku: "",
       brand: "",
-      category: "Apparel",
+      category: "",
       subcategory: "",
       status: "ACTIVE",
       isFeatured: false,

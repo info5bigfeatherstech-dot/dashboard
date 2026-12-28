@@ -221,3 +221,158 @@ export function useDeleteProduct() {
     },
   });
 }
+
+
+// ── Admin Products Hooks ────────────────────────────────────────────────────
+import {
+  getAdminProducts,
+  getAdminLowStockProducts,
+  getAdminActiveProductsCount,
+  toggleAdminProductFeatured,
+  changeAdminProductStatus,
+  softDeleteAdminProduct,
+  createAdminProduct,
+  updateAdminProduct,
+} from "@/services/products.service";
+
+export const adminProductKeys = {
+  all: ["admin-products"],
+  list: (params) => ["admin-products", "list", params],
+  lowStock: (params) => ["admin-products", "low-stock", params],
+  activeCount: () => ["admin-products", "active-count"],
+};
+
+export function useAdminProducts(params = {}) {
+  return useQuery({
+    queryKey: adminProductKeys.list(params),
+    queryFn: () => getAdminProducts(params),
+    placeholderData: (prev) => prev,
+  });
+}
+
+export function useAdminLowStockProducts(params = {}, enabled = true) {
+  return useQuery({
+    queryKey: adminProductKeys.lowStock(params),
+    queryFn: () => getAdminLowStockProducts(params),
+    enabled,
+    placeholderData: (prev) => prev,
+  });
+}
+
+export function useAdminActiveProductsCount() {
+  return useQuery({
+    queryKey: adminProductKeys.activeCount(),
+    queryFn: getAdminActiveProductsCount,
+  });
+}
+
+export function useToggleAdminProductFeatured() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ slug, isFeatured }) =>
+      toggleAdminProductFeatured(slug, isFeatured),
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminProductKeys.all }),
+  });
+}
+
+export function useChangeAdminProductStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ slug, status }) => changeAdminProductStatus(slug, status),
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminProductKeys.all }),
+  });
+}
+
+export function useSoftDeleteAdminProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: softDeleteAdminProduct,
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminProductKeys.all }),
+  });
+}
+
+export function useCreateAdminProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: createAdminProduct,
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminProductKeys.all }),
+  });
+}
+
+export function useUpdateAdminProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ slug, formData }) => updateAdminProduct(slug, formData),
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminProductKeys.all }),
+  });
+}
+
+import {
+  bulkUpdateAdminProductStatus,
+  bulkUpdateAdminProductFlags,
+} from "@/services/products.service";
+
+export function useBulkUpdateAdminProductStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: bulkUpdateAdminProductStatus,
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminProductKeys.all }),
+  });
+}
+
+export function useBulkUpdateAdminProductFlags() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: bulkUpdateAdminProductFlags,
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminProductKeys.all }),
+  });
+}
+
+import {
+  getAdminArchivedProducts,
+  restoreAdminArchivedProduct,
+  hardDeleteAdminArchivedProduct,
+  bulkRestoreAdminArchivedProducts,
+  bulkHardDeleteAdminArchivedProducts,
+} from "@/services/products.service";
+
+export function useAdminArchivedProducts(params = {}, enabled = true) {
+  return useQuery({
+    queryKey: ["admin-products", "archived", params],
+    queryFn: () => getAdminArchivedProducts(params),
+    enabled,
+    placeholderData: (prev) => prev,
+  });
+}
+
+export function useRestoreAdminArchivedProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: restoreAdminArchivedProduct,
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminProductKeys.all }),
+  });
+}
+
+export function useHardDeleteAdminArchivedProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: hardDeleteAdminArchivedProduct,
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminProductKeys.all }),
+  });
+}
+
+export function useBulkRestoreAdminArchivedProducts() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: bulkRestoreAdminArchivedProducts,
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminProductKeys.all }),
+  });
+}
+
+export function useBulkHardDeleteAdminArchivedProducts() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: bulkHardDeleteAdminArchivedProducts,
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminProductKeys.all }),
+  });
+}
