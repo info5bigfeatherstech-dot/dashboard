@@ -132,14 +132,24 @@ function buildInitialState(product) {
               ? v.stock.quantity ?? v.stock.available ?? ""
               : v.stock ?? v.inventory?.quantity ?? "";
 
+          const attrRecord = Array.isArray(v.attributes)
+            ? v.attributes.reduce((acc, item) => {
+                if (item?.key && item?.value !== undefined) {
+                  acc[String(item.key)] = String(item.value);
+                }
+                return acc;
+              }, {})
+            : v.attributes && typeof v.attributes === "object"
+            ? v.attributes
+            : {};
+
           return {
             ...v,
+            attributes: attrRecord,
             name:
               v.name ||
               v.title ||
-              (v.attributes && typeof v.attributes === "object"
-                ? Object.values(v.attributes).filter(Boolean).join(" / ")
-                : "") ||
+              Object.values(attrRecord).filter(Boolean).join(" / ") ||
               "",
             sku: v.sku || v.productCode || "",
             price: rawPrice,

@@ -514,19 +514,26 @@ export function VariantsSection({ variants, onChange }) {
     return [];
   };
 
+  const toAttrObj = (attrs) => {
+    if (!attrs) return {};
+    if (Array.isArray(attrs)) {
+      return attrs.reduce((acc, a) => {
+        if (a?.key) acc[a.key] = a.value ?? "";
+        return acc;
+      }, {});
+    }
+    if (typeof attrs === "object") return { ...attrs };
+    return {};
+  };
+
   const setAttrEntry = (idx, key, val) => {
-    const v = variants[idx];
-    const next =
-      v.attributes && typeof v.attributes === "object" && !Array.isArray(v.attributes)
-        ? { ...v.attributes }
-        : {};
+    const next = toAttrObj(variants[idx].attributes);
     next[key] = val;
     updateVariant(idx, "attributes", next);
   };
 
   const renameAttrKey = (idx, oldKey, newKey) => {
-    const v = variants[idx];
-    const entries = getAttrEntries(v.attributes);
+    const entries = getAttrEntries(variants[idx].attributes);
     const next = {};
     entries.forEach(([k, val]) => {
       next[k === oldKey ? newKey : k] = val;
@@ -535,11 +542,7 @@ export function VariantsSection({ variants, onChange }) {
   };
 
   const removeAttrEntry = (idx, key) => {
-    const v = variants[idx];
-    const next =
-      v.attributes && typeof v.attributes === "object" && !Array.isArray(v.attributes)
-        ? { ...v.attributes }
-        : {};
+    const next = toAttrObj(variants[idx].attributes);
     delete next[key];
     updateVariant(idx, "attributes", next);
   };
@@ -660,11 +663,8 @@ export function VariantsSection({ variants, onChange }) {
                   <div className="space-y-1">
                     <Label className="text-xs">Variant Title Override (Optional)</Label>
                     <Input
-                      value={variant.titleOverride ?? variant.name ?? ""}
-                      onChange={(e) => {
-                        updateVariant(idx, "titleOverride", e.target.value);
-                        updateVariant(idx, "name", e.target.value);
-                      }}
+                      value={variant.titleOverride ?? variant.title ?? ""}
+                      onChange={(e) => updateVariant(idx, "titleOverride", e.target.value)}
                       placeholder="Leave blank to use the product title"
                       className="h-9 text-sm"
                     />
