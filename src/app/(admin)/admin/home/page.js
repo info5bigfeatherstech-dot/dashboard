@@ -206,6 +206,19 @@ export default function HomePage() {
                       position: "bottom",
                       labels: { boxWidth: 10, font: { size: 11 } },
                     },
+                    tooltip: {
+                      backgroundColor: "#ffffff",
+                      titleColor: "#0f172a",
+                      bodyColor: "#475569",
+                      borderColor: "#e2e8f0",
+                      borderWidth: 1,
+                      padding: 10,
+                      cornerRadius: 8,
+                      usePointStyle: true,
+                      callbacks: {
+                        label: (ctx) => ` ${ctx.label}: ${ctx.raw} products`,
+                      },
+                    },
                   },
                 }}
               />
@@ -242,7 +255,22 @@ export default function HomePage() {
                   responsive: true,
                   maintainAspectRatio: false,
                   interaction: { mode: "index", intersect: false },
-                  plugins: { legend: { display: false } },
+                  plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                      backgroundColor: "#ffffff",
+                      titleColor: "#0f172a",
+                      bodyColor: "#475569",
+                      borderColor: "#e2e8f0",
+                      borderWidth: 1,
+                      padding: 10,
+                      cornerRadius: 8,
+                      usePointStyle: true,
+                      callbacks: {
+                        label: (ctx) => ` ${formatCurrency(ctx.raw)}`,
+                      },
+                    },
+                  },
                   scales: {
                     x: { grid: { display: false }, ticks: { font: { size: 10 } } },
                     y: { ticks: { font: { size: 10 } } },
@@ -287,7 +315,22 @@ export default function HomePage() {
                   responsive: true,
                   maintainAspectRatio: false,
                   interaction: { mode: "index", intersect: false },
-                  plugins: { legend: { display: false } },
+                  plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                      backgroundColor: "#ffffff",
+                      titleColor: "#0f172a",
+                      bodyColor: "#475569",
+                      borderColor: "#e2e8f0",
+                      borderWidth: 1,
+                      padding: 10,
+                      cornerRadius: 8,
+                      usePointStyle: true,
+                      callbacks: {
+                        label: (ctx) => ` ${formatCurrency(ctx.raw)}`,
+                      },
+                    },
+                  },
                   scales: {
                     x: { grid: { display: false }, ticks: { font: { size: 10 } } },
                     y: { ticks: { font: { size: 10 } } },
