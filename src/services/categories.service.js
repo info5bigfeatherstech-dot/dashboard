@@ -136,3 +136,13 @@ export async function toggleAdminCategoryVisibility(id, isHidden) {
     ADMIN_CFG
   );
 }
+
+export async function reorderAdminCategories(orderedCategories) {
+  const payload = {
+    categories: orderedCategories.map((cat, index) => ({
+      id: cat._id || cat.id,
+      displayOrder: index,
+    })),
+  };
+  return api.post("/categories/admin/categories/reorder", payload, ADMIN_CFG);
+}

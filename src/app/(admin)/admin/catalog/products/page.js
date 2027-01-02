@@ -7,6 +7,7 @@ import {
   Calendar as CalendarIcon,
   ChevronDown,
   Download,
+  FolderTree,
   Pencil,
   Plus,
   RotateCcw,
@@ -26,6 +27,7 @@ import ErrorState from "@/components/common/ErrorState";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import ProductFormDialog from "@/components/products/ProductFormDialog";
 import AddProductModal from "@/components/products/AddProductModal";
+import ManageCategoriesModal from "@/components/products/ManageCategoriesModal";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
@@ -227,6 +229,7 @@ function ProductsPageContent() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
 
   // Bulk Upload Dialog state
   const [bulkUploadOpen, setBulkUploadOpen] = useState(false);
@@ -598,6 +601,12 @@ function ProductsPageContent() {
               ]);
               toast.success("Products exported.");
             },
+          },
+          {
+            label: "Categories",
+            icon: FolderTree,
+            variant: "outline",
+            onClick: () => setCategoriesOpen(true),
           },
           {
             label: "Bulk Upload",
@@ -1340,6 +1349,11 @@ function ProductsPageContent() {
         variant="destructive"
         isLoading={softDelete.isPending}
         onConfirm={handleConfirmDelete}
+      />
+
+      <ManageCategoriesModal
+        open={categoriesOpen}
+        onOpenChange={setCategoriesOpen}
       />
 
       {/* Bulk Upload Dialog */}

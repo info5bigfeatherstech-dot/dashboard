@@ -44,6 +44,7 @@ import {
   updateAdminCategory,
   deleteAdminCategory,
   toggleAdminCategoryVisibility,
+  reorderAdminCategories,
 } from "@/services/categories.service";
 
 export function useAdminCategories() {
@@ -57,7 +58,10 @@ export function useCreateAdminCategory() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: createAdminCategory,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-categories"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-categories"] });
+      qc.invalidateQueries({ queryKey: ["categories"] });
+    },
   });
 }
 
@@ -65,7 +69,10 @@ export function useUpdateAdminCategory() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, formData }) => updateAdminCategory(id, formData),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-categories"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-categories"] });
+      qc.invalidateQueries({ queryKey: ["categories"] });
+    },
   });
 }
 
@@ -73,7 +80,10 @@ export function useDeleteAdminCategory() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: deleteAdminCategory,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-categories"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-categories"] });
+      qc.invalidateQueries({ queryKey: ["categories"] });
+    },
   });
 }
 
@@ -82,6 +92,20 @@ export function useToggleAdminCategoryVisibility() {
   return useMutation({
     mutationFn: ({ id, isHidden }) =>
       toggleAdminCategoryVisibility(id, isHidden),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-categories"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-categories"] });
+      qc.invalidateQueries({ queryKey: ["categories"] });
+    },
+  });
+}
+
+export function useReorderAdminCategories() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: reorderAdminCategories,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-categories"] });
+      qc.invalidateQueries({ queryKey: ["categories"] });
+    },
   });
 }

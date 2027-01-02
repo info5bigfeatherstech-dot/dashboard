@@ -184,8 +184,10 @@ export default function AddProductModal({
   const [showAddAxisInline, setShowAddAxisInline] = useState(false);
   const [newTagInput, setNewTagInput] = useState({});
 
-  // 6. Variants List
+  // 6. Variants List & Default Product Images
   const [variants, setVariants] = useState([]);
+  const [defaultImages, setDefaultImages] = useState([]);
+  const defaultFileInputRef = useRef(null);
 
   // 7. Product-level Specs
   const [specs, setSpecs] = useState([]);
@@ -524,7 +526,7 @@ export default function AddProductModal({
     const finalTitle = productTitle.trim() || productName.trim();
     const finalDescription = description.trim();
 
-    const finalVariantsList =
+    const baseVariantsList =
       variants.length > 0
         ? variants
         : [
@@ -544,9 +546,15 @@ export default function AddProductModal({
               length: Number(length) || 30,
               width: Number(width) || 20,
               height: Number(height) || 10,
-              images: [],
+              images: defaultImages,
             },
           ];
+
+    const finalVariantsList = baseVariantsList.map((v, idx) =>
+      idx === 0 && (!v.images || v.images.length === 0) && defaultImages.length > 0
+        ? { ...v, images: defaultImages }
+        : v
+    );
 
     for (let i = 0; i < finalVariantsList.length; i++) {
       const v = finalVariantsList[i];
@@ -741,6 +749,55 @@ export default function AddProductModal({
                   placeholder="Write product highlights, materials, and care instructions..."
                   className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label>Product Images</Label>
+                <div className="flex flex-wrap items-center gap-2">
+                  {defaultImages.map((img) => (
+                    <div
+                      key={img.id}
+                      className="relative h-16 w-16 rounded-md border border-border overflow-hidden"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={img.url} alt="" className="h-full w-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDefaultImages((prev) => prev.filter((x) => x.id !== img.id))
+                        }
+                        className="absolute top-0.5 right-0.5 rounded-full bg-black/70 text-white p-0.5"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                  <input
+                    ref={defaultFileInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files || []);
+                      if (!files.length) return;
+                      const mapped = files.map((file, i) => ({
+                        id: `def-img-${Date.now()}-${i}`,
+                        url: URL.createObjectURL(file),
+                        file,
+                      }));
+                      setDefaultImages((prev) => [...prev, ...mapped]);
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => defaultFileInputRef.current?.click()}
+                  >
+                    <Upload className="h-3.5 w-3.5 mr-1.5" />
+                    Upload Product Photos
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
