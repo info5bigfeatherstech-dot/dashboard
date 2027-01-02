@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useCategories } from "@/hooks/useCategories";
@@ -470,71 +471,382 @@ export function MediaSection({ images, onChange }) {
   );
 }
 
+const QUICK_ATTR_KEYS = ["Color", "Size", "Weight", "Material", "Pack", "Style"];
+
 export function VariantsSection({ variants, onChange }) {
-  const addVariant = () =>
-    onChange([...variants, { name: "", sku: "", price: "", stock: "" }]);
+  const [expandedMap, setExpandedMap] = useState({ 0: true });
+
+  const toggleExpand = (idx) =>
+    setExpandedMap((prev) => ({ ...prev, [idx]: !prev[idx] }));
+
+  const addVariant = () => {
+    const nextIdx = variants.length;
+    onChange([
+      ...variants,
+      {
+        name: "",
+        titleOverride: "",
+        sku: "",
+        price: "",
+        basePrice: "",
+        stock: "",
+        moq: "1",
+        isActive: true,
+        weight: "0.5",
+        length: "30",
+        width: "20",
+        height: "10",
+        attributes: {},
+      },
+    ]);
+    setExpandedMap((prev) => ({ ...prev, [nextIdx]: true }));
+  };
+
   const updateVariant = (idx, key, val) =>
     onChange(variants.map((v, i) => (i === idx ? { ...v, [key]: val } : v)));
+
   const removeVariant = (idx) => onChange(variants.filter((_, i) => i !== idx));
 
-  return (
-    <div className="space-y-3">
-      {variants.map((variant, idx) => (
-        <div
-          key={idx}
-          className="grid grid-cols-1 gap-2 rounded-lg border border-border bg-page p-3 sm:grid-cols-[1.2fr_1fr_0.8fr_0.8fr_auto] items-center"
-        >
-          <Input
-            value={variant.name}
-            onChange={(e) => updateVariant(idx, "name", e.target.value)}
-            placeholder="Option (e.g. Size L)"
-            className="h-9 text-sm bg-background"
-          />
-          <Input
-            value={variant.sku}
-            onChange={(e) => updateVariant(idx, "sku", e.target.value)}
-            placeholder="Variant SKU"
-            className="h-9 text-sm font-mono bg-background"
-          />
-          <Input
-            type="number"
-            min="0"
-            value={variant.price}
-            onChange={(e) => updateVariant(idx, "price", e.target.value)}
-            placeholder="Price ₹"
-            className="h-9 text-sm bg-background"
-          />
-          <Input
-            type="number"
-            min="0"
-            value={variant.stock}
-            onChange={(e) => updateVariant(idx, "stock", e.target.value)}
-            placeholder="Stock"
-            className="h-9 text-sm bg-background"
-          />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => removeVariant(idx)}
-            className="h-9 w-9 text-muted-foreground hover:text-destructive justify-self-end"
-            aria-label="Remove variant"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
-      ))}
+  const getAttrEntries = (attrs) => {
+    if (!attrs) return [];
+    if (Array.isArray(attrs)) return attrs.map((a) => [a.key || "", a.value || ""]);
+    if (typeof attrs === "object") return Object.entries(attrs);
+    return [];
+  };
 
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={addVariant}
-        className="gap-1.5"
-      >
-        <Plus className="h-3.5 w-3.5" />
-        Add Variant
-      </Button>
+  const setAttrEntry = (idx, key, val) => {
+    const v = variants[idx];
+    const next =
+      v.attributes && typeof v.attributes === "object" && !Array.isArray(v.attributes)
+        ? { ...v.attributes }
+        : {};
+    next[key] = val;
+    updateVariant(idx, "attributes", next);
+  };
+
+  const renameAttrKey = (idx, oldKey, newKey) => {
+    const v = variants[idx];
+    const entries = getAttrEntries(v.attributes);
+    const next = {};
+    entries.forEach(([k, val]) => {
+      next[k === oldKey ? newKey : k] = val;
+    });
+    updateVariant(idx, "attributes", next);
+  };
+
+  const removeAttrEntry = (idx, key) => {
+    const v = variants[idx];
+    const next =
+      v.attributes && typeof v.attributes === "object" && !Array.isArray(v.attributes)
+        ? { ...v.attributes }
+        : {};
+    delete next[key];
+    updateVariant(idx, "attributes", next);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={addVariant}
+          className="gap-1.5"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Add New Variant
+        </Button>
+      </div>
+
+      {variants.map((variant, idx) => {
+        const isExpanded = expandedMap[idx] ?? idx === 0;
+        const attrEntries = getAttrEntries(variant.attributes);
+        const salePrice =
+          variant.price && typeof variant.price === "object"
+            ? variant.price.sale ?? variant.price.base ?? 0
+            : variant.price ?? variant.pricing?.salePrice ?? 0;
+        const baseMrp =
+          variant.price && typeof variant.price === "object"
+            ? variant.price.base ?? ""
+            : variant.basePrice ?? variant.pricing?.basePrice ?? "";
+        const stockQty =
+          variant.stock && typeof variant.stock === "object"
+            ? variant.stock.quantity ?? variant.stock.available ?? 0
+            : variant.stock ?? variant.inventory?.quantity ?? 0;
+        const moqVal = variant.moq ?? "1";
+        const weightVal = variant.weight ?? variant.shipping?.weight ?? "0.5";
+        const lengthVal = variant.length ?? variant.shipping?.dimensions?.length ?? "30";
+        const widthVal = variant.width ?? variant.shipping?.dimensions?.width ?? "20";
+        const heightVal = variant.height ?? variant.shipping?.dimensions?.height ?? "10";
+
+        return (
+          <div
+            key={idx}
+            className="rounded-xl border border-border bg-background overflow-hidden"
+          >
+            {/* Variant Card Header */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-page border-b border-border">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-semibold">
+                  {idx + 1}
+                </span>
+                <span className="text-sm font-semibold">Variant {idx + 1}</span>
+                {idx === 0 && (
+                  <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                    PRIMARY
+                  </span>
+                )}
+                {variant.sku && (
+                  <span className="rounded border border-border bg-background px-2 py-0.5 text-xs font-mono text-muted-foreground">
+                    {variant.sku}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3 text-xs">
+                <span className="text-muted-foreground">
+                  Price: <strong className="text-foreground">₹{salePrice || 0}</strong>
+                </span>
+                <span className="text-muted-foreground">
+                  Stock: <strong className="text-foreground">{stockQty || 0}</strong>
+                </span>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={variant.isActive !== false}
+                    onChange={(e) => updateVariant(idx, "isActive", e.target.checked)}
+                    className="h-3.5 w-3.5 accent-primary"
+                  />
+                  <span>Active</span>
+                </label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => toggleExpand(idx)}
+                  className="h-7 px-2 text-xs"
+                >
+                  {isExpanded ? "Hide" : "Edit"}
+                </Button>
+                {variants.length > 1 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => removeVariant(idx)}
+                    className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                    aria-label="Remove variant"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {/* Expanded Body */}
+            {isExpanded && (
+              <div className="p-4 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label className="text-xs">Variant product code</Label>
+                    <Input
+                      value={variant.sku || ""}
+                      onChange={(e) => updateVariant(idx, "sku", e.target.value)}
+                      placeholder="e.g. 3949-1"
+                      className="h-9 text-sm font-mono"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Variant Title Override (Optional)</Label>
+                    <Input
+                      value={variant.titleOverride ?? variant.name ?? ""}
+                      onChange={(e) => {
+                        updateVariant(idx, "titleOverride", e.target.value);
+                        updateVariant(idx, "name", e.target.value);
+                      }}
+                      placeholder="Leave blank to use the product title"
+                      className="h-9 text-sm"
+                    />
+                  </div>
+                </div>
+
+                {/* Variant Attributes & Options */}
+                <div className="rounded-lg border border-border p-3 space-y-2.5 bg-page/50">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-semibold">Variant Attributes &amp; Options</p>
+                      <p className="text-[11px] text-muted-foreground">
+                        Set the primary variant options here, for example Color: Green.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {QUICK_ATTR_KEYS.map((k) => (
+                        <Button
+                          key={k}
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-7 px-2 text-xs"
+                          onClick={() => setAttrEntry(idx, k, "")}
+                        >
+                          +{k}
+                        </Button>
+                      ))}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 px-2 text-xs"
+                        onClick={() => {
+                          const customKey = `Option ${attrEntries.length + 1}`;
+                          setAttrEntry(idx, customKey, "");
+                        }}
+                      >
+                        + Custom
+                      </Button>
+                    </div>
+                  </div>
+
+                  {attrEntries.length === 0 ? (
+                    <p className="text-xs italic text-muted-foreground">
+                      No options yet. Add the primary option here, for example +Color.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {attrEntries.map(([k, val], aIdx) => (
+                        <div key={aIdx} className="grid grid-cols-[1fr_1.5fr_auto] gap-2 items-center">
+                          <Input
+                            value={k}
+                            onChange={(e) => renameAttrKey(idx, k, e.target.value)}
+                            placeholder="Option name (e.g. Color)"
+                            className="h-8 text-xs font-medium"
+                          />
+                          <Input
+                            value={String(val ?? "")}
+                            onChange={(e) => setAttrEntry(idx, k, e.target.value)}
+                            placeholder={`Enter ${k || "value"} (e.g. Green)`}
+                            className="h-8 text-xs"
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                            onClick={() => removeAttrEntry(idx, k)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      ))}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 px-2.5 text-xs gap-1"
+                        onClick={() => setAttrEntry(idx, `Option ${attrEntries.length + 1}`, "")}
+                      >
+                        <Plus className="h-3 w-3" />
+                        Add Option
+                      </Button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Pricing & Stock */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="space-y-1">
+                    <Label className="text-xs">Sale Price (₹)</Label>
+                    <Input
+                      type="number"
+                      min="0"
+                      value={salePrice}
+                      onChange={(e) => updateVariant(idx, "price", e.target.value)}
+                      className="h-9 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Base MRP (₹)</Label>
+                    <Input
+                      type="number"
+                      min="0"
+                      value={baseMrp}
+                      onChange={(e) => updateVariant(idx, "basePrice", e.target.value)}
+                      className="h-9 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Stock Quantity</Label>
+                    <Input
+                      type="number"
+                      min="0"
+                      value={stockQty}
+                      onChange={(e) => updateVariant(idx, "stock", e.target.value)}
+                      className="h-9 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">MOQ Units</Label>
+                    <Input
+                      type="number"
+                      min="1"
+                      value={moqVal}
+                      onChange={(e) => updateVariant(idx, "moq", e.target.value)}
+                      className="h-9 text-sm"
+                    />
+                  </div>
+                </div>
+
+                {/* Variant Package Weight & Shipping Dimensions */}
+                <div className="rounded-lg border border-border p-3 space-y-2 bg-page/50">
+                  <p className="text-xs font-semibold">
+                    Variant Package Weight &amp; Shipping Dimensions
+                  </p>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="space-y-1">
+                      <Label className="text-[11px] uppercase text-muted-foreground">Weight (kg)</Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        value={weightVal}
+                        onChange={(e) => updateVariant(idx, "weight", e.target.value)}
+                        className="h-8 text-xs"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[11px] uppercase text-muted-foreground">Length (cm)</Label>
+                      <Input
+                        type="number"
+                        value={lengthVal}
+                        onChange={(e) => updateVariant(idx, "length", e.target.value)}
+                        className="h-8 text-xs"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[11px] uppercase text-muted-foreground">Width (cm)</Label>
+                      <Input
+                        type="number"
+                        value={widthVal}
+                        onChange={(e) => updateVariant(idx, "width", e.target.value)}
+                        className="h-8 text-xs"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[11px] uppercase text-muted-foreground">Height (cm)</Label>
+                      <Input
+                        type="number"
+                        value={heightVal}
+                        onChange={(e) => updateVariant(idx, "height", e.target.value)}
+                        className="h-8 text-xs"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

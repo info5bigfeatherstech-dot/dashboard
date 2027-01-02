@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -120,10 +121,14 @@ export default function StorefrontHomePage() {
       ? "DigiVentureX"
       : theme.brandName;
 
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const { data: categoriesRes } = useCategories();
-  const apiCategories = Array.isArray(categoriesRes?.categories)
-    ? categoriesRes.categories
-    : CATEGORY_CARDS;
+  const apiCategories =
+    mounted && Array.isArray(categoriesRes?.categories)
+      ? categoriesRes.categories
+      : CATEGORY_CARDS;
 
   return (
     <div className="bg-white">

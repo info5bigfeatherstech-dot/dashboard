@@ -7,7 +7,9 @@ import {
   CheckCircle2,
   CreditCard,
   ExternalLink,
+  Globe,
   HelpCircle,
+  History,
   LayoutDashboard,
   LayoutTemplate,
   LogOut,
@@ -16,10 +18,36 @@ import {
   Plus,
   Search,
   Shield,
+  ShoppingBag,
   Store,
+  TrendingUp,
   Users,
+  Wallet,
   X,
 } from "lucide-react";
+import {
+  ArcElement,
+  CategoryScale,
+  Chart as ChartJS,
+  Filler,
+  Legend,
+  LinearScale,
+  LineElement,
+  PointElement,
+  Tooltip,
+} from "chart.js";
+import { Doughnut, Line } from "react-chartjs-2";
+
+ChartJS.register(
+  ArcElement,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Filler,
+  Tooltip,
+  Legend
+);
 import { toast } from "@/lib/toast";
 import StatCard, { StatCardGrid } from "@/components/common/StatCard";
 import { Button } from "@/components/ui/button";
@@ -41,10 +69,12 @@ const NAV_ITEMS = [
   { id: "shops", label: "All Shops", icon: Store },
   { id: "plans", label: "Plans & Billing", icon: CreditCard },
   { id: "templates", label: "Templates", icon: LayoutTemplate },
+  { id: "domains", label: "Custom Domains", icon: Globe },
   { id: "announcements", label: "Announcements", icon: Megaphone },
   { id: "support", label: "Support", icon: HelpCircle },
   { id: "team", label: "My Team", icon: Users },
   { id: "permissions", label: "Permissions", icon: Shield },
+  { id: "logs", label: "Audit Logs", icon: History },
 ];
 
 const INITIAL_SHOPS = [
@@ -281,6 +311,62 @@ export default function SuperAdminPage() {
     "Sales & Onboarding": ["shops", "approve", "plans"],
     Finance: ["shops", "plans"],
   });
+  const [domains, setDomains] = useState([
+    {
+      id: "dom-1",
+      shop: "Kiran Electronics",
+      domain: "shop.kiranelectronics.in",
+      dnsStatus: "Verified",
+      ssl: "Active",
+      requestedAt: "29 Dec 2026",
+    },
+    {
+      id: "dom-2",
+      shop: "Verve Fashion Hub",
+      domain: "vervefashion.in",
+      dnsStatus: "Pending DNS",
+      ssl: "Pending",
+      requestedAt: "01 Jan 2027",
+    },
+    {
+      id: "dom-3",
+      shop: "Crafty Home Decor",
+      domain: "craftyhome.com",
+      dnsStatus: "Verified",
+      ssl: "Active",
+      requestedAt: "15 Dec 2026",
+    },
+  ]);
+  const [auditLogs] = useState([
+    {
+      id: "log-1",
+      actor: "Arjun Mehta",
+      action: "Shop Approved",
+      target: "Kiran Electronics (SHP-101)",
+      time: "Today, 11:20 AM",
+    },
+    {
+      id: "log-2",
+      actor: "Priya Nair",
+      action: "Ticket Resolved",
+      target: "TKT-203 · Crafty Home Decor",
+      time: "Yesterday, 4:45 PM",
+    },
+    {
+      id: "log-3",
+      actor: "Arjun Mehta",
+      action: "Permissions Updated",
+      target: "Support Manager role",
+      time: "30 Dec 2026, 2:10 PM",
+    },
+    {
+      id: "log-4",
+      actor: "Rohit Kapoor",
+      action: "Plan Assigned",
+      target: "Verve Fashion Hub → Starter",
+      time: "28 Dec 2026, 10:05 AM",
+    },
+  ]);
 
   const filteredShops = useMemo(() => {
     const q = shopSearch.trim().toLowerCase();
@@ -309,18 +395,18 @@ export default function SuperAdminPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-page">
+    <div className="min-h-screen flex bg-[#FAF8F2]">
       {/* Sidebar */}
-      <aside className="hidden md:flex w-64 flex-col border-r border-border bg-card">
-        <div className="flex h-14 items-center gap-2.5 border-b border-border px-5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+      <aside className="hidden md:flex w-64 flex-col border-r border-slate-200/80 bg-white">
+        <div className="flex h-16 items-center gap-2.5 border-b border-slate-100 px-5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500 text-white shadow-sm">
             <Shield className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-sm font-bold text-foreground leading-none">
+            <p className="text-sm font-bold text-slate-900 leading-none">
               Super Admin
             </p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
+            <p className="text-[11px] text-slate-500 mt-0.5">
               Platform Control
             </p>
           </div>
@@ -336,10 +422,10 @@ export default function SuperAdminPage() {
                 type="button"
                 onClick={() => setActiveTab(item.id)}
                 className={cn(
-                  "flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium transition-colors",
+                  "flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all",
                   active
-                    ? "bg-primary/10 text-primary font-semibold"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "bg-orange-500 text-white shadow-sm font-semibold"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -349,123 +435,317 @@ export default function SuperAdminPage() {
           })}
         </nav>
 
-        <div className="border-t border-border p-3">
+        <div className="border-t border-slate-100 p-3 space-y-2">
           <Link
             href="/admin/home"
-            className="flex items-center justify-between rounded-md border border-border bg-background px-3 py-2 text-xs font-medium text-foreground hover:bg-muted"
+            className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
           >
             <span>Go to Store Admin</span>
-            <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
+            <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
           </Link>
         </div>
       </aside>
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="flex h-14 items-center justify-between border-b border-border bg-card px-4 sm:px-6">
-          <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-foreground">
-              {NAV_ITEMS.find((n) => n.id === activeTab)?.label || "Super Admin"}
-            </h1>
-            <span className="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-              Demo Mode (Dummy Data)
-            </span>
+        {/* Emerald Top Banner */}
+        <div className="bg-[#0B4F3B] px-4 sm:px-6 pt-4 pb-8 text-white">
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5 text-slate-900 shadow-sm">
+            <div className="flex items-center gap-3">
+              <h1 className="text-sm font-bold text-slate-900">
+                {NAV_ITEMS.find((n) => n.id === activeTab)?.label || "Overview"}
+              </h1>
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                Demo Mode
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-8 gap-1.5 text-xs text-slate-600 hover:text-red-600"
+                onClick={() => {
+                  localStorage.removeItem("super_admin_demo_auth");
+                  toast.success("Signed out of Super Admin");
+                  router.replace("/super-admin/login");
+                }}
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Logout
+              </Button>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-destructive"
-              onClick={() => {
-                localStorage.removeItem("super_admin_demo_auth");
-                toast.success("Signed out of Super Admin");
-                router.replace("/super-admin/login");
-              }}
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Logout
-            </Button>
-          </div>
-          <div className="flex md:hidden items-center gap-1 overflow-x-auto">
+
+          <div className="flex md:hidden items-center gap-1 overflow-x-auto pt-3">
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
                 className={cn(
-                  "rounded px-2 py-1 text-[11px] font-medium whitespace-nowrap",
+                  "rounded-lg px-2.5 py-1 text-[11px] font-medium whitespace-nowrap",
                   activeTab === item.id
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground"
+                    ? "bg-orange-500 text-white"
+                    : "text-emerald-100 hover:bg-white/10"
                 )}
               >
                 {item.label}
               </button>
             ))}
           </div>
-        </header>
+        </div>
 
-        <main className="flex-1 p-4 sm:p-6 space-y-6 w-full">
+        <main className="flex-1 px-4 sm:px-6 -mt-4 pb-8 space-y-6 w-full">
           {/* ── OVERVIEW ───────────────────────────────────────────────── */}
           {activeTab === "overview" && (
             <>
-              <StatCardGrid>
-                <StatCard label="Total Shops" value={String(shops.length)} />
-                <StatCard
-                  label="Active Shops"
-                  value={String(activeShopsCount)}
-                />
-                <StatCard
-                  label="Pending Approvals"
-                  value={String(pendingShopsCount)}
-                />
-                <StatCard
-                  label="Total Platform GMV"
-                  value={formatCurrency(totalGmv)}
-                />
-              </StatCardGrid>
-
-              <div className="rounded-lg border border-border bg-card p-5 shadow-sm space-y-3">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold">Recent Shop Signups</h2>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 text-xs"
-                    onClick={() => setActiveTab("shops")}
-                  >
-                    Manage All Shops
-                  </Button>
-                </div>
-                <div className="divide-y divide-border text-xs">
-                  {shops.slice(0, 4).map((s) => (
+              {/* Top 4 KPI Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  {
+                    label: "Platform GMV",
+                    value: formatCurrency(totalGmv),
+                    icon: Wallet,
+                    iconBg: "bg-sky-500",
+                    text: "text-sky-600",
+                  },
+                  {
+                    label: "Total Orders",
+                    value: String(shops.reduce((s, x) => s + x.orders, 0)),
+                    icon: ShoppingBag,
+                    iconBg: "bg-emerald-700",
+                    text: "text-emerald-700",
+                  },
+                  {
+                    label: "Total Shops",
+                    value: String(shops.length),
+                    icon: Store,
+                    iconBg: "bg-violet-500",
+                    text: "text-violet-600",
+                  },
+                  {
+                    label: "Active Shops",
+                    value: String(activeShopsCount),
+                    icon: Users,
+                    iconBg: "bg-orange-500",
+                    text: "text-orange-600",
+                  },
+                ].map((card) => {
+                  const Icon = card.icon;
+                  return (
                     <div
-                      key={s.id}
-                      className="flex items-center justify-between py-2.5"
+                      key={card.label}
+                      className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm border border-slate-100"
                     >
+                      <div
+                        className={`${card.iconBg} flex h-12 w-12 items-center justify-center rounded-xl text-white shrink-0`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
                       <div>
-                        <p className="font-semibold text-foreground">
-                          {s.name}
+                        <p className={`text-xs font-medium ${card.text}`}>
+                          {card.label}
                         </p>
-                        <p className="text-muted-foreground">
-                          {s.owner} · {s.plan}
+                        <p className="text-xl font-bold text-slate-900 mt-0.5">
+                          {card.value}
                         </p>
                       </div>
-                      <span
-                        className={cn(
-                          "rounded px-2 py-0.5 text-[11px] font-semibold",
-                          s.status === "Active"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : s.status === "Pending"
-                            ? "bg-amber-50 text-amber-700"
-                            : "bg-muted text-muted-foreground"
-                        )}
-                      >
-                        {s.status}
-                      </span>
                     </div>
-                  ))}
+                  );
+                })}
+              </div>
+
+              {/* Secondary 4 Compact Cards */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  { label: "Pending Approvals", value: pendingShopsCount },
+                  { label: "Active Plans", value: plans.length },
+                  {
+                    label: "Enabled Templates",
+                    value: templates.filter((t) => t.enabled).length,
+                  },
+                  {
+                    label: "Open Tickets",
+                    value: tickets.filter((t) => t.status !== "Resolved")
+                      .length,
+                  },
+                ].map((c) => (
+                  <div
+                    key={c.label}
+                    className="flex items-center justify-between rounded-xl bg-white px-4 py-3 shadow-xs border border-slate-100"
+                  >
+                    <span className="text-xs font-medium text-slate-600">
+                      {c.label}
+                    </span>
+                    <span className="text-sm font-bold text-slate-900">
+                      {c.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Charts Row */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div className="lg:col-span-2 rounded-2xl bg-white p-5 shadow-sm border border-slate-100">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <p className="text-xs text-slate-500">Total Sale</p>
+                      <p className="text-lg font-bold text-slate-900">
+                        {formatCurrency(totalGmv)}
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-orange-600">
+                      <TrendingUp className="h-3.5 w-3.5" />
+                      This week
+                    </span>
+                  </div>
+                  <div className="h-60">
+                    <Line
+                      data={{
+                        labels: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+                        datasets: [
+                          {
+                            label: "Sale",
+                            data: [18000, 74000, 32000, 58000, 14000, 46000, 29000],
+                            borderColor: "#F97316",
+                            backgroundColor: "rgba(249, 115, 22, 0.14)",
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                          },
+                        ],
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: "index", intersect: false },
+                        plugins: { legend: { display: false } },
+                        scales: {
+                          x: { grid: { display: false } },
+                          y: { ticks: { font: { size: 10 } } },
+                        },
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-white p-5 shadow-sm border border-slate-100">
+                  <p className="text-sm font-semibold text-slate-900 mb-4">
+                    Shop Statistics
+                  </p>
+                  <div className="h-60">
+                    <Doughnut
+                      data={{
+                        labels: ["Active", "Pending", "Paused"],
+                        datasets: [
+                          {
+                            data: [
+                              activeShopsCount,
+                              pendingShopsCount,
+                              shops.filter((s) => s.status === "Paused").length,
+                            ],
+                            backgroundColor: ["#0B4F3B", "#F97316", "#8B5CF6"],
+                            borderWidth: 2,
+                            borderColor: "#ffffff",
+                          },
+                        ],
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: "65%",
+                        plugins: {
+                          legend: {
+                            position: "bottom",
+                            labels: { boxWidth: 10, font: { size: 11 } },
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Lists */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div className="rounded-2xl bg-white p-5 shadow-sm border border-slate-100 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-semibold text-slate-900">
+                      Top Revenue Generating Shops
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("shops")}
+                      className="text-xs font-medium text-orange-600 hover:underline"
+                    >
+                      View All
+                    </button>
+                  </div>
+                  <div className="divide-y divide-slate-100 text-xs">
+                    {[...shops]
+                      .sort((a, b) => b.revenue - a.revenue)
+                      .slice(0, 4)
+                      .map((s) => (
+                        <div
+                          key={s.id}
+                          className="flex items-center justify-between py-2.5"
+                        >
+                          <div>
+                            <p className="font-semibold text-slate-900">
+                              {s.name}
+                            </p>
+                            <p className="text-slate-500">
+                              {s.owner} · {s.plan}
+                            </p>
+                          </div>
+                          <span className="font-bold text-slate-900">
+                            {formatCurrency(s.revenue)}
+                          </span>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-white p-5 shadow-sm border border-slate-100 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-semibold text-slate-900">
+                      Recent Support Tickets
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("support")}
+                      className="text-xs font-medium text-orange-600 hover:underline"
+                    >
+                      View All
+                    </button>
+                  </div>
+                  <div className="divide-y divide-slate-100 text-xs">
+                    {tickets.map((t) => (
+                      <div
+                        key={t.id}
+                        className="flex items-center justify-between py-2.5"
+                      >
+                        <div>
+                          <p className="font-semibold text-slate-900">
+                            {t.shop}
+                          </p>
+                          <p className="text-slate-500">{t.subject}</p>
+                        </div>
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                            t.status === "Resolved"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-amber-50 text-amber-700"
+                          )}
+                        >
+                          {t.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </>
@@ -908,6 +1188,158 @@ export default function SuperAdminPage() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            </div>
+          )}
+          {/* ── CUSTOM DOMAINS ─────────────────────────────────────────── */}
+          {activeTab === "domains" && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {[
+                  { label: "Total Domains", value: domains.length },
+                  {
+                    label: "SSL Active",
+                    value: domains.filter((d) => d.ssl === "Active").length,
+                  },
+                  {
+                    label: "Pending DNS",
+                    value: domains.filter((d) => d.dnsStatus !== "Verified")
+                      .length,
+                  },
+                ].map((c) => (
+                  <div
+                    key={c.label}
+                    className="rounded-2xl bg-white p-4 shadow-sm border border-slate-100 flex items-center justify-between"
+                  >
+                    <span className="text-xs font-medium text-slate-500">
+                      {c.label}
+                    </span>
+                    <span className="text-lg font-bold text-slate-900">
+                      {c.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-2xl bg-white shadow-sm border border-slate-100 overflow-hidden">
+                <div className="border-b border-slate-100 px-5 py-3.5">
+                  <h2 className="text-sm font-semibold text-slate-900">
+                    Custom Domain Requests
+                  </h2>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-100 text-[11px] uppercase text-slate-500">
+                      <tr>
+                        <th className="px-5 py-3">Shop</th>
+                        <th className="px-5 py-3">Domain</th>
+                        <th className="px-5 py-3">DNS Status</th>
+                        <th className="px-5 py-3">SSL</th>
+                        <th className="px-5 py-3">Requested</th>
+                        <th className="px-5 py-3 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {domains.map((d) => (
+                        <tr key={d.id} className="hover:bg-slate-50/70">
+                          <td className="px-5 py-3.5 font-semibold text-slate-900">
+                            {d.shop}
+                          </td>
+                          <td className="px-5 py-3.5 font-mono text-sky-700">
+                            {d.domain}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span
+                              className={cn(
+                                "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                                d.dnsStatus === "Verified"
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "bg-amber-50 text-amber-700"
+                              )}
+                            >
+                              {d.dnsStatus}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span
+                              className={cn(
+                                "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                                d.ssl === "Active"
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "bg-slate-100 text-slate-600"
+                              )}
+                            >
+                              {d.ssl}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 text-slate-500">
+                            {d.requestedAt}
+                          </td>
+                          <td className="px-5 py-3.5 text-right">
+                            {d.dnsStatus !== "Verified" && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-7 text-xs"
+                                onClick={() => {
+                                  setDomains((prev) =>
+                                    prev.map((x) =>
+                                      x.id === d.id
+                                        ? {
+                                            ...x,
+                                            dnsStatus: "Verified",
+                                            ssl: "Active",
+                                          }
+                                        : x
+                                    )
+                                  );
+                                  toast.success(`Verified ${d.domain}`);
+                                }}
+                              >
+                                Verify &amp; Enable SSL
+                              </Button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ── AUDIT LOGS ─────────────────────────────────────────────── */}
+          {activeTab === "logs" && (
+            <div className="rounded-2xl bg-white shadow-sm border border-slate-100 overflow-hidden">
+              <div className="border-b border-slate-100 px-5 py-3.5">
+                <h2 className="text-sm font-semibold text-slate-900">
+                  Activity &amp; Audit Logs
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Recent Super Admin actions across the platform.
+                </p>
+              </div>
+              <div className="divide-y divide-slate-100 text-xs">
+                {auditLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-slate-50/70"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-semibold text-orange-700">
+                        {log.action}
+                      </span>
+                      <div>
+                        <p className="font-semibold text-slate-900">
+                          {log.target}
+                        </p>
+                        <p className="text-slate-500">by {log.actor}</p>
+                      </div>
+                    </div>
+                    <span className="text-slate-500">{log.time}</span>
+                  </div>
+                ))}
               </div>
             </div>
           )}

@@ -3,20 +3,28 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Calendar as CalendarIcon,
   ChevronDown,
   Download,
   RefreshCw,
   Search,
   X,
 } from "lucide-react";
+import { format, parse } from "date-fns";
 import { toast } from "@/lib/toast";
 import PageShell from "@/components/layout/PageShell";
 import PageHeader from "@/components/layout/PageHeader";
 import StatCard, { StatCardGrid } from "@/components/common/StatCard";
 import ErrorState from "@/components/common/ErrorState";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -136,7 +144,8 @@ export default function OrdersPage() {
   const dateFilterActive = datePreset !== "none" && !searchActive;
 
   const dateQueryArgs = useMemo(() => {
-    if (searchActive || datePreset === "none") return {};
+    if (searchActive) return {};
+    if (datePreset === "none") return { rangePreset: "all" };
     if (datePreset === "today") {
       const today = toLocalYmd(new Date());
       return {
@@ -154,7 +163,7 @@ export default function OrdersPage() {
         to: localDateStrToEndIso(appliedCustomTo),
       };
     }
-    return {};
+    return { rangePreset: "all" };
   }, [datePreset, appliedCustomFrom, appliedCustomTo, searchActive]);
 
   const listParams = useMemo(() => {
@@ -477,19 +486,51 @@ export default function OrdersPage() {
 
         {datePreset === "custom" && !searchActive && (
           <div className="flex flex-wrap items-center gap-2">
-            <Input
-              type="date"
-              value={customFrom}
-              onChange={(e) => setCustomFrom(e.target.value)}
-              className="h-9 w-36 text-xs"
-            />
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-9 w-36 justify-start text-left text-xs font-normal"
+                >
+                  <CalendarIcon className="mr-2 h-3.5 w-3.5 text-muted-foreground" />
+                  {customFrom
+                    ? format(parse(customFrom, "yyyy-MM-dd", new Date()), "MMM dd, yyyy")
+                    : "From date"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={customFrom ? parse(customFrom, "yyyy-MM-dd", new Date()) : undefined}
+                  onSelect={(d) => d && setCustomFrom(format(d, "yyyy-MM-dd"))}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
             <span className="text-xs text-muted-foreground">to</span>
-            <Input
-              type="date"
-              value={customTo}
-              onChange={(e) => setCustomTo(e.target.value)}
-              className="h-9 w-36 text-xs"
-            />
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-9 w-36 justify-start text-left text-xs font-normal"
+                >
+                  <CalendarIcon className="mr-2 h-3.5 w-3.5 text-muted-foreground" />
+                  {customTo
+                    ? format(parse(customTo, "yyyy-MM-dd", new Date()), "MMM dd, yyyy")
+                    : "To date"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={customTo ? parse(customTo, "yyyy-MM-dd", new Date()) : undefined}
+                  onSelect={(d) => d && setCustomTo(format(d, "yyyy-MM-dd"))}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
             <Button size="sm" onClick={handleApplyCustomRange} className="h-9">
               Apply
             </Button>
@@ -883,11 +924,31 @@ export default function OrdersPage() {
                 ))}
               </select>
             ) : (
-              <Input
-                type="date"
-                value={bulkPickupDate}
-                onChange={(e) => setBulkPickupDate(e.target.value)}
-              />
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start text-left font-normal"
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
+                    {bulkPickupDate
+                      ? format(parse(bulkPickupDate, "yyyy-MM-dd", new Date()), "PPP")
+                      : "Pick a date"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={
+                      bulkPickupDate
+                        ? parse(bulkPickupDate, "yyyy-MM-dd", new Date())
+                        : undefined
+                    }
+                    onSelect={(d) => d && setBulkPickupDate(format(d, "yyyy-MM-dd"))}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
             )}
           </div>
           <DialogFooter>

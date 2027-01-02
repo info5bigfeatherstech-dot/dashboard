@@ -66,31 +66,88 @@ function buildInitialState(product) {
     ? [product.image]
     : [];
 
+  const firstVariant = Array.isArray(product.variants) ? product.variants[0] : null;
+  const rawSpecs = Array.isArray(product.specs)
+    ? product.specs
+    : Array.isArray(product.specifications)
+    ? product.specifications
+    : product.attributes && typeof product.attributes === "object"
+    ? Object.entries(product.attributes)
+        .filter(([, value]) => value !== null && value !== undefined && typeof value !== "object")
+        .map(([key, value]) => ({
+          key,
+          value: String(value),
+        }))
+    : [];
+
   return {
-    name: product.name || "",
-    sku: product.sku || "",
+    name: product.name || product.title || "",
+    sku: product.sku || product.productCode || firstVariant?.productCode || firstVariant?.sku || "",
     brand: product.brand || "",
-    category: product.category || "Apparel",
+    category:
+      typeof product.category === "object"
+        ? product.category?._id || product.category?.id || product.category?.name || ""
+        : product.category || "Apparel",
     subcategory: product.subcategory || product.subtitle || "",
     status: product.status === "OUT-OF-STOCK" ? "ACTIVE" : product.status || "ACTIVE",
     isFeatured: Boolean(product.isFeatured),
     description: product.description || "",
-    price: String(product.price ?? ""),
-    originalPrice: String(product.originalPrice ?? ""),
-    stock: String(product.stock ?? ""),
-    lowStockThreshold: String(product.lowStockThreshold ?? "5"),
-    moq: String(product.moq ?? "1"),
+    price: String(product.price ?? firstVariant?.pricing?.salePrice ?? ""),
+    originalPrice: String(product.originalPrice ?? firstVariant?.pricing?.basePrice ?? ""),
+    stock: String(product.stock ?? firstVariant?.inventory?.quantity ?? ""),
+    lowStockThreshold: String(
+      product.lowStockThreshold ?? firstVariant?.inventory?.lowStockThreshold ?? "5"
+    ),
+    moq: String(product.moq ?? firstVariant?.moq ?? "1"),
     hsnCode: product.hsnCode || "",
-    gstRate: product.gstRate || "12%",
-    trackInventory: product.trackInventory ?? true,
-    weight: String(product.weight ?? ""),
-    length: String(product.length ?? ""),
-    width: String(product.width ?? ""),
-    height: String(product.height ?? ""),
+    gstRate: String(product.gstRate ?? product.taxRate ?? "12%").includes("%")
+      ? String(product.gstRate ?? product.taxRate ?? "12%")
+      : `${product.gstRate ?? product.taxRate ?? "12"}%`,
+    trackInventory: product.trackInventory ?? firstVariant?.inventory?.trackInventory ?? true,
+    weight: String(product.weight ?? product.shipping?.weight ?? firstVariant?.shipping?.weight ?? ""),
+    length: String(
+      product.length ?? product.shipping?.dimensions?.length ?? firstVariant?.shipping?.dimensions?.length ?? ""
+    ),
+    width: String(
+      product.width ?? product.shipping?.dimensions?.width ?? firstVariant?.shipping?.dimensions?.width ?? ""
+    ),
+    height: String(
+      product.height ?? product.shipping?.dimensions?.height ?? firstVariant?.shipping?.dimensions?.height ?? ""
+    ),
     isFragile: Boolean(product.isFragile),
-    specs: Array.isArray(product.specs) ? product.specs : [],
+    specs: rawSpecs,
     images,
-    variants: Array.isArray(product.variants) ? product.variants : [],
+    variants: Array.isArray(product.variants)
+      ? product.variants.map((v) => {
+          const rawPrice =
+            v.price && typeof v.price === "object"
+              ? v.price.sale ?? v.price.base ?? ""
+              : v.price ?? v.pricing?.salePrice ?? "";
+          const rawBasePrice =
+            v.price && typeof v.price === "object"
+              ? v.price.base ?? ""
+              : v.basePrice ?? v.pricing?.basePrice ?? "";
+          const rawStock =
+            v.stock && typeof v.stock === "object"
+              ? v.stock.quantity ?? v.stock.available ?? ""
+              : v.stock ?? v.inventory?.quantity ?? "";
+
+          return {
+            ...v,
+            name:
+              v.name ||
+              v.title ||
+              (v.attributes && typeof v.attributes === "object"
+                ? Object.values(v.attributes).filter(Boolean).join(" / ")
+                : "") ||
+              "",
+            sku: v.sku || v.productCode || "",
+            price: rawPrice,
+            basePrice: rawBasePrice,
+            stock: rawStock,
+          };
+        })
+      : [],
   };
 }
 
@@ -131,9 +188,8 @@ function ProductFormInner({ product, onClose, onSubmit, isSaving }) {
     { id: "pf-sec-general", label: "1. General" },
     { id: "pf-sec-pricing", label: "2. Pricing & Stock" },
     { id: "pf-sec-logistics", label: "3. Logistics" },
-    { id: "pf-sec-specs", label: `4. Specs (${form.specs.length})` },
-    { id: "pf-sec-media", label: `5. Media (${form.images.length})` },
-    { id: "pf-sec-variants", label: `6. Variants (${form.variants.length})` },
+    { id: "pf-sec-media", label: `4. Media (${form.images.length})` },
+    { id: "pf-sec-variants", label: `5. Variants (${form.variants.length})` },
   ];
 
   return (
@@ -190,15 +246,11 @@ function ProductFormInner({ product, onClose, onSubmit, isSaving }) {
           <MemoLogisticsSection form={form} setField={setField} />
         </SectionCard>
 
-        <SectionCard id="pf-sec-specs" step={4} title="Specifications & Attributes" icon={ListChecks}>
-          <MemoSpecsSection specs={form.specs} onChange={setSpecs} />
-        </SectionCard>
-
-        <SectionCard id="pf-sec-media" step={5} title="Media & Images" icon={ImageIcon}>
+        <SectionCard id="pf-sec-media" step={4} title="Media & Product Gallery" icon={ImageIcon}>
           <MemoMediaSection images={form.images} onChange={setImages} />
         </SectionCard>
 
-        <SectionCard id="pf-sec-variants" step={6} title="Product Variants" icon={Layers}>
+        <SectionCard id="pf-sec-variants" step={5} title={`Product Variants (${form.variants.length})`} icon={Layers}>
           <MemoVariantsSection variants={form.variants} onChange={setVariants} />
         </SectionCard>
       </form>

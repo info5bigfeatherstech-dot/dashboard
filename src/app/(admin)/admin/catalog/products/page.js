@@ -23,6 +23,7 @@ import ProductCell from "@/components/common/ProductCell";
 import ErrorState from "@/components/common/ErrorState";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import ProductFormDialog from "@/components/products/ProductFormDialog";
+import AddProductModal from "@/components/products/AddProductModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -363,11 +364,23 @@ function ProductsPageContent() {
 
   const openEditSheet = (product) => {
     const d = getProductDisplayFields(product);
+    const matchedCat = categories.find(
+      (c) =>
+        (c._id || c.id) === (product.category?._id || product.category?.id || product.category) ||
+        String(c.name || "").toLowerCase() === String(d.category || "").toLowerCase()
+    );
+    const categoryId =
+      matchedCat?._id ||
+      matchedCat?.id ||
+      (typeof product.category === "object"
+        ? product.category?._id || product.category?.id
+        : product.category) ||
+      "";
     setEditingProduct({
       ...product,
       id: product.slug || product._id,
       sku: d.sku,
-      category: d.category,
+      category: categoryId,
       price: d.salePrice,
       originalPrice: d.basePrice,
       stock: d.stock,
@@ -388,7 +401,16 @@ function ProductsPageContent() {
     fd.append("title", formPayload.name.trim());
     if (formPayload.description) fd.append("description", formPayload.description);
     if (formPayload.brand) fd.append("brand", formPayload.brand);
-    const resolvedCategory = formPayload.category || categories[0]?._id || "";
+    const rawCat = formPayload.category || "";
+    const matchedCat = categories.find(
+      (c) =>
+        (c._id || c.id) === rawCat ||
+        String(c.name || "").toLowerCase() === String(rawCat).toLowerCase()
+    );
+    const resolvedCategory =
+      matchedCat?._id ||
+      matchedCat?.id ||
+      (/^[a-f\d]{24}$/i.test(String(rawCat)) ? rawCat : categories[0]?._id || "");
     if (resolvedCategory) fd.append("category", resolvedCategory);
     fd.append("isFeatured", String(Boolean(formPayload.isFeatured)));
     if (formPayload.hsnCode) fd.append("hsnCode", formPayload.hsnCode);
@@ -402,48 +424,118 @@ function ProductsPageContent() {
       : [];
     fd.append("attributes", JSON.stringify(specs));
 
-    if (!editingProduct?.slug) {
-      const rawVariants =
-        Array.isArray(formPayload.variants) && formPayload.variants.length > 0
-          ? formPayload.variants
-          : [
-              {
-                name: "",
-                sku: formPayload.sku,
-                price: formPayload.price,
-                stock: formPayload.stock,
-              },
-            ];
-      const apiVariants = rawVariants.map((v, idx) => {
-        const saleVal = Number(v.price || formPayload.price || 0);
-        const baseVal = Number(formPayload.originalPrice || saleVal || 1);
-        return {
-          productCode: String(
-            v.sku || `${formPayload.sku || "1000"}-${idx + 1}`
-          )
-            .trim()
-            .toUpperCase(),
-          price: {
-            base: baseVal > 0 ? baseVal : 1,
-            sale: saleVal > 0 ? saleVal : null,
+    const rawVariants =
+      Array.isArray(formPayload.variants) && formPayload.variants.length > 0
+        ? formPayload.variants
+        : [
+            {
+              name: "",
+              sku: formPayload.sku,
+              price: formPayload.price,
+              basePrice: formPayload.originalPrice,
+              stock: formPayload.stock,
+              moq: formPayload.moq,
+              weight: formPayload.weight,
+              length: formPayload.length,
+              width: formPayload.width,
+              height: formPayload.height,
+            },
+          ];
+    const apiVariants = rawVariants.map((v, idx) => {
+      const rawVPrice =
+        v.price && typeof v.price === "object" ? v.price.sale ?? v.price.base : v.price;
+      const rawVBase =
+        v.price && typeof v.price === "object" ? v.price.base : v.basePrice;
+      // For primary variant (idx === 0), if top-level Pricing & Stock was edited, prefer non-zero top-level values when variant's own values are 0/empty
+      const topSale = Number(formPayload.price || 0);
+      const topBase = Number(formPayload.originalPrice || 0);
+      const vSale = Number(rawVPrice || 0);
+      const vBase = Number(rawVBase || 0);
+
+      const saleVal = idx === 0 && topSale > 0 ? topSale : vSale || topSale;
+      const baseVal = idx === 0 && topBase > 0 ? topBase : vBase || topBase || saleVal;
+      const qtyVal =
+        v.stock && typeof v.stock === "object"
+          ? Number(v.stock.quantity ?? v.stock.available ?? formPayload.stock ?? 0)
+          : Number(idx === 0 && formPayload.stock !== "" ? formPayload.stock : v.stock ?? formPayload.stock ?? 0);
+      const attrObj =
+        v.attributes && typeof v.attributes === "object" && !Array.isArray(v.attributes)
+          ? v.attributes
+          : {};
+      const attrList = Object.entries(attrObj)
+        .filter(([k, val]) => String(k).trim() && String(val ?? "").trim())
+        .map(([k, val]) => ({ key: String(k).trim(), value: String(val).trim() }));
+
+      return {
+        ...(v._id ? { _id: v._id } : {}),
+        originalCode: v.productCode || v.sku || "",
+        productCode: String(
+          v.sku || v.productCode || `${formPayload.sku || "1000"}-${idx + 1}`
+        )
+          .trim()
+          .toUpperCase(),
+        ...(v.titleOverride || v.name ? { title: String(v.titleOverride || v.name).trim() } : {}),
+        price: {
+          base: baseVal > 0 ? baseVal : saleVal > 0 ? saleVal : 1,
+          sale: saleVal > 0 ? saleVal : null,
+        },
+        pricing: {
+          basePrice: baseVal > 0 ? baseVal : saleVal > 0 ? saleVal : 1,
+          salePrice: saleVal > 0 ? saleVal : 1,
+        },
+        inventory: {
+          quantity: qtyVal,
+          lowStockThreshold: Number(formPayload.lowStockThreshold || 5),
+          trackInventory: formPayload.trackInventory !== false,
+        },
+        minimumOrderQuantity: Number(v.moq || formPayload.moq || 1),
+        moq: Number(v.moq || formPayload.moq || 1),
+        isActive: v.isActive !== false,
+        attributes:
+          attrList.length > 0
+            ? attrList
+            : v.name
+            ? [{ key: "Variant", value: v.name }]
+            : [],
+        shipping: {
+          weight: Number(v.weight ?? formPayload.weight ?? 0.5),
+          dimensions: {
+            length: Number(v.length ?? formPayload.length ?? 30),
+            width: Number(v.width ?? formPayload.width ?? 20),
+            height: Number(v.height ?? formPayload.height ?? 10),
           },
-          inventory: {
-            quantity: Number(v.stock ?? formPayload.stock ?? 0),
-            lowStockThreshold: Number(formPayload.lowStockThreshold || 5),
-            trackInventory: formPayload.trackInventory !== false,
-          },
-          attributes: v.name ? [{ key: "Variant", value: v.name }] : [],
-        };
-      });
-      fd.append("variants", JSON.stringify(apiVariants));
-    }
+        },
+      };
+    });
+    fd.append("variants", JSON.stringify(apiVariants));
 
     try {
       if (editingProduct?.slug) {
-        await updateProduct.mutateAsync({
+        const updatedRes = await updateProduct.mutateAsync({
           slug: editingProduct.slug,
           formData: fd,
         });
+        const nextSlug =
+          updatedRes?.product?.slug || updatedRes?.slug || editingProduct.slug;
+        for (let idx = 0; idx < apiVariants.length; idx += 1) {
+          const vp = apiVariants[idx];
+          const targetCode = vp.originalCode || vp.productCode;
+          if (!targetCode) continue;
+          await updateProduct.mutateAsync({
+            slug: nextSlug,
+            formData: {
+              productCode: targetCode,
+              ...(vp.productCode !== targetCode
+                ? { newProductCode: vp.productCode }
+                : {}),
+              price: vp.price,
+              inventory: vp.inventory,
+              minimumOrderQuantity: vp.minimumOrderQuantity,
+              attributes: vp.attributes,
+              isActive: vp.isActive,
+            },
+          });
+        }
         toast.success(`Updated "${formPayload.name}".`);
       } else {
         await createProduct.mutateAsync(fd);
@@ -1158,15 +1250,40 @@ function ProductsPageContent() {
         )}
       </div>
 
-      <ProductFormDialog
-        key={`${editingProduct?.id || "new"}-${sheetOpen ? "open" : "closed"}`}
-        open={sheetOpen}
+      <AddProductModal
+        key={`new-${sheetOpen && !editingProduct ? "open" : "closed"}`}
+        open={sheetOpen && !editingProduct}
         onOpenChange={(open) => {
           setSheetOpen(open);
           if (!open) setEditingProduct(null);
         }}
-        editingProduct={editingProduct}
-        isSubmitting={createProduct.isPending || updateProduct.isPending}
+        categories={categories}
+        isSubmitting={createProduct.isPending}
+        onSubmitFormData={async (formData, publishStatus) => {
+          try {
+            await createProduct.mutateAsync(formData);
+            toast.success(
+              publishStatus === "active"
+                ? "Product published to catalog!"
+                : "Product saved as inactive!"
+            );
+            setSheetOpen(false);
+            setEditingProduct(null);
+          } catch (err) {
+            toast.error(err?.message || "Failed to create product");
+          }
+        }}
+      />
+
+      <ProductFormDialog
+        key={`${editingProduct?.id || "edit"}-${sheetOpen && editingProduct ? "open" : "closed"}`}
+        open={sheetOpen && Boolean(editingProduct)}
+        onOpenChange={(open) => {
+          setSheetOpen(open);
+          if (!open) setEditingProduct(null);
+        }}
+        product={editingProduct}
+        isSaving={updateProduct.isPending}
         onSubmit={handleSubmit}
       />
 
